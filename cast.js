@@ -36,14 +36,51 @@
   let request = 0;
   let current = 'juniper';
   let alternative = false;
+  const profileBox = find('.cast-profile');
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  let inFrame = false;
+  let live = false;
+  let fades = [];
+  function cancelFades() {
+    fades.forEach(animation => animation.cancel());
+    fades = [];
+  }
+  function updateMotion() {
+    const mode = document.documentElement.dataset.motion;
+    live = inFrame && !document.hidden && (mode === 'on' || (!mode && !motionPreference.matches));
+    root.toggleAttribute('data-cast-live', live);
+    if (!live) {
+      cancelFades();
+      root.querySelectorAll('.cast-previous').forEach(el => el.remove());
+      root.querySelectorAll('.cast-refresh').forEach(el => el.classList.remove('cast-refresh'));
+    }
+  }
+  new IntersectionObserver(([entry]) => {
+    inFrame = entry.isIntersecting;
+    updateMotion();
+  }).observe(root);
+  document.addEventListener('visibilitychange', updateMotion);
+  document.addEventListener('nw-motion', updateMotion);
+  motionPreference.addEventListener('change', updateMotion);
+  new MutationObserver(updateMotion).observe(document.documentElement, {attributes: true, attributeFilter: ['data-motion']});
+
   function replaceArt(selector, image) {
     const old = root.querySelectorAll(selector);
-    old.forEach((el, i) => { if (i < old.length - 1) el.remove() });
     const last = old[old.length - 1];
+    old.forEach(el => { if (el !== last) el.remove(); });
     image.className = last.className;
+    if (!live) { last.replaceWith(image); return; }
     last.classList.add('cast-previous');
     last.after(image);
-    setTimeout(() => last.remove(), 690);
+    setTimeout(() => last.remove(), 760);
+  }
+  function fadeOut(samePerson) {
+    const targets = samePerson ? [quote] : [quote, profileBox];
+    fades = targets.map(el => el.animate([
+      {opacity: 1, transform: 'translateY(0)'},
+      {opacity: 0, transform: 'translateY(-5px)'}
+    ], {duration: 125, easing: 'ease-in', fill: 'forwards'}));
+    return Promise.allSettled(fades.map(animation => animation.finished));
   }
   function load(file) {
     const image = new Image();
@@ -52,12 +89,14 @@
     return image.decode().then(() => image);
   }
   function refresh(el) {
+    if (!live) return;
     el.classList.remove('cast-refresh');
     void el.offsetWidth;
     el.classList.add('cast-refresh');
   }
   async function select(id) {
     const seq = ++request;
+    cancelFades();
     const samePerson = current === id;
     const smile = samePerson && !alternative;
     const profile = members[id];
@@ -67,6 +106,10 @@
       sameStation ? null : load('bg' + profile.bg)
     ]).catch(() => []);
     if (seq !== request || !portrait) return;
+    if (live && quote.animate) await fadeOut(samePerson);
+    if (seq !== request) return;
+    cancelFades();
+    root.dataset.castSwap = samePerson ? 'expression' : 'person';
     current = id;
     alternative = smile;
     root.dataset.castId = id;
@@ -79,10 +122,11 @@
       find('.cast-post').replaceChildren(profile.stop, document.createElement('span'), profile.post);
       find('.cast-story').textContent = profile.story;
       actor.setAttribute('aria-label', '轻触' + profile.name + '，切换神态和台词');
-      refresh(find('.cast-profile'));
+      refresh(profileBox);
     }
     quote.textContent = profile.lines[Number(smile)];
     refresh(quote);
+    refresh(actor);
   }
   actor.addEventListener('click', () => select(current));
   roster.forEach((button, index) => {

@@ -42,7 +42,7 @@
   opacity: .84;
 }
 #cast .cast-landscape + .cast-landscape {
-  animation: cast-dissolve .65s both;
+  animation: cast-dissolve .72s both;
 }
 #cast .cast-scene::after {
   content: "";
@@ -142,7 +142,7 @@
 #cast .cast-line::before,
 #cast .cast-line::after { color: var(--cast-gold); }
 #cast .cast-profile.cast-refresh,
-#cast .cast-line.cast-refresh { animation: cast-ink .48s both ease-out; }
+#cast .cast-line.cast-refresh { animation: cast-ink .46s both cubic-bezier(.22,.61,.36,1); }
 #cast .cast-roster {
   --cast-coin: clamp(50px, 5vw, 88px);
   display: flex;
@@ -252,8 +252,8 @@
   object-fit: contain;
   filter: drop-shadow(0 18px 24px #061321b8);
 }
-#cast .cast-portrait + .cast-portrait { animation: cast-arrive .5s both ease-out; }
-#cast .cast-portrait.cast-previous { animation: cast-depart .28s both ease-in; }
+#cast .cast-portrait + .cast-portrait { animation: cast-arrive .54s both cubic-bezier(.18,.65,.23,1); }
+#cast .cast-portrait.cast-previous { animation: cast-depart .32s both ease-out; }
 #cast:not([data-cast-id="juniper"]) .cast-portrait { mask-image: linear-gradient(#000 82%, transparent 100%); }
 #cast .cast-hint {
   display: flex;
@@ -312,8 +312,41 @@
   }
   #cast .cast-landscape { object-position: 69% center; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #cast .cast-previous { visibility: hidden; }
-  #cast *, #cast *::before, #cast *::after { animation: none !important; transition: none !important; }
+/* Only animate the visible tableau. The two expression drawings stay aligned. */
+#cast[data-cast-live] .cast-scene { animation: cast-pan 21s ease-in-out infinite alternate; }
+#cast[data-cast-live] .cast-actor::before { animation: cast-hearth 5.5s ease-in-out infinite alternate; }
+#cast[data-cast-live] .cast-orrery use { animation: cast-north-glow 3.8s ease-in-out infinite alternate; }
+#cast[data-cast-live] .cast-orrery use:nth-of-type(even) { animation-delay: -3s; }
+#cast[data-cast-live] .cast-line.cast-refresh { animation-delay: .075s; }
+#cast[data-cast-live] .cast-actor.cast-refresh .cast-hint svg { animation: cast-letter .58s ease-out; }
+#cast[data-cast-swap="expression"] .cast-portrait + .cast-portrait { animation: cast-expression-in .35s ease-in-out both; }
+#cast[data-cast-swap="expression"] .cast-portrait.cast-previous { animation: cast-expression-out .35s ease-in-out both; }
+#cast .cast-roster button { touch-action: manipulation; }
+#cast .cast-roster button:active span { transform: translateY(1px) scale(.94); transition-duration: .09s; }
+#cast .cast-actor:active .cast-hint { color: var(--cast-gold); }
+@media (hover: hover) and (pointer: fine) {
+  #cast .cast-roster button[aria-pressed="false"]:hover span {
+    transform: translateY(-4px);
+    border-color: var(--cast-gold);
+  }
 }
-
+@keyframes cast-pan {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.045) translate(-.6%, .35%); }
+}
+@keyframes cast-hearth { from { opacity: .42; } to { opacity: 1; } }
+@keyframes cast-north-glow { from { opacity: .28; } to { opacity: 1; } }
+@keyframes cast-letter {
+  0% { opacity: 1; }
+  40% { transform: translate(3px,-8px) rotate(-8deg); opacity: .25; }
+  100% { opacity: 1; }
+}
+@keyframes cast-expression-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cast-expression-out { from { opacity: 1; } to { opacity: 0; } }
+#cast:not([data-cast-live]) *,
+#cast:not([data-cast-live]) *::before,
+#cast:not([data-cast-live]) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+#cast:not([data-cast-live]) .cast-previous { visibility: hidden; }
