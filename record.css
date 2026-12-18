@@ -279,7 +279,12 @@
 }
 #music .nw-ost-buttons{display:flex;align-items:center;gap:clamp(2px,.44vw,9px);flex-wrap:nowrap}
 #music .nw-ost-buttons button{flex:none;width:34px}
-#music .nw-ost-status{flex:1 1 115px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music .nw-ost-controls{container-type:inline-size}
+#music .nw-ost-status{flex:1 0 8.8em;white-space:normal;text-wrap:balance}
+@container (max-width:410px){
+ #music .nw-ost-buttons{position:relative;padding-top:28px}
+ #music .nw-ost-status{position:absolute;inset:0 0 auto;text-align:center;line-height:22px;font-size:14px}
+}
 #music .nw-ost-volume-row{display:flex;align-items:center;gap:5px;flex:1 1 145px;min-width:115px;color:var(--ost-gold)}
 #music .nw-ost-mute .cross,#music .nw-ost-mute[aria-pressed=true] .waves{display:none}
 #music .nw-ost-mute[aria-pressed=true] .cross{display:block}
