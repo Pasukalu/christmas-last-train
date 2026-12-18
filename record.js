@@ -13,6 +13,59 @@
   const sides = [...root.querySelectorAll("[data-face]")];
   const toggle = find("switch");
   const stage = find("stage");
+
+  const sleeve = find("sleeve");
+  const preview = find("preview");
+  const artwork = preview.querySelector("img");
+  const save = preview.querySelector("a");
+  const flips = root.querySelectorAll(".nw-ost-flip");
+  let english = false;
+
+  function showCover() {
+    const path = "assets/img/ost-" + (english ? "en" : "zh") + ".png";
+    save.href = path;
+    artwork.alt = sleeve.querySelectorAll("img")[Number(english)].alt;
+    artwork.src = path;
+  }
+  function flipCover() {
+    english = !english;
+    sleeve.classList.toggle("english", english);
+    sleeve.setAttribute("aria-label", english ? "英文封面，翻至中文" : "中文封面，翻至英文");
+    flips.forEach(button => button.textContent = english ? "翻至中文" : "翻至英文");
+    if (preview.open) showCover();
+  }
+  flips.forEach(button => button.addEventListener("click", flipCover));
+  find("expand").addEventListener("click", () => {
+    showCover();
+    preview.showModal();
+  });
+  find("close").addEventListener("click", () => preview.close());
+  preview.addEventListener("click", event => {
+    if (event.target === preview) preview.close();
+  });
+
+  for (const surface of [sleeve, artwork]) {
+    let start, swiped;
+    surface.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      start = event;
+      swiped = false;
+      surface.setPointerCapture(event.pointerId);
+    });
+    surface.addEventListener("pointercancel", () => start = null);
+    surface.addEventListener("pointerup", event => {
+      if (start?.pointerId !== event.pointerId) return;
+      const dx = Math.abs(event.clientX - start.clientX);
+      const dy = Math.abs(event.clientY - start.clientY);
+      start = null;
+      swiped = dx > 32 && dx > dy * 1.4;
+      if (swiped) flipCover();
+    });
+    surface.addEventListener("click", event => {
+      if (surface === sleeve && (!swiped || !event.detail)) flipCover();
+    });
+  }
+
   const repeat = find("repeat");
   const pad = number => String(number).padStart(2, "0");
   const time = seconds => Math.floor(seconds / 60) + ":" + pad(Math.floor(seconds % 60));
@@ -272,7 +325,7 @@
   }
   function unlock(e) {
     if (!blocked || !wanted || film || !audio.paused || document.hidden ||
-        e.target.closest("#sound,#sound-start,.nw-ost-controls,.nw-ost-stage,[data-track],dialog,[data-film]")) return;
+        e.target.closest("#sound,#sound-start,.nw-ost-phonograph,.nw-ost-controls,.nw-ost-stage,[data-track],dialog,[data-film]")) return;
     play();
   }
   document.addEventListener("click",unlock,true);

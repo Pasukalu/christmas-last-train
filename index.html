@@ -21,9 +21,9 @@
 <link rel="preload" as="image" href="assets/art/wordmark.webp">
 <link rel="stylesheet" href="styles.css?v=1225h">
 <link rel="stylesheet" href="cast.css?v=1225f">
-<link rel="stylesheet" href="record.css?v=1225g">
+<link rel="stylesheet" href="record.css?v=1225s1">
 <script defer src="cast.js?v=1225f"></script>
-<script defer src="record.js?v=1225f"></script>
+<script defer src="record.js?v=1225s1"></script>
 <script defer src="app.js?v=1225f"></script>
 </head>
 <body>
@@ -207,6 +207,13 @@
     </div>
 
     <div class="nw-ost-phonograph">
+      <div class="nw-ost-display">
+        <button class="nw-ost-sleeve" type="button" aria-label="中文封面，翻至英文">
+          <span class="nw-ost-card">
+            <img src="assets/img/ost-zh.webp" alt="圣诞末班车 · 游戏原声带" loading="lazy" draggable="false">
+            <img src="assets/img/ost-en.webp" alt="Christmas Last Train · Original Soundtrack" loading="lazy" draggable="false">
+          </span>
+        </button>
       <button class="nw-ost-stage" type="button" aria-label="播放唱片">
         <span class="nw-ost-platter" aria-hidden="true">
           <span class="nw-ost-vinyl"></span>
@@ -270,6 +277,20 @@
           </g>
         </svg>
       </button>
+      </div>
+      <div class="nw-ost-tools">
+        <button type="button" class="nw-ost-flip">翻至英文</button>
+        <button type="button" class="nw-ost-expand" aria-haspopup="dialog">放大封面</button>
+      </div>
+      <p class="nw-ost-caption">把这个冬天，收进一张唱片里。<small>十首原创音乐，十段关于回家的记忆。</small></p>
+      <dialog class="nw-ost-preview" aria-label="原声带封面">
+        <img alt="">
+        <div class="nw-ost-tools">
+          <button type="button" class="nw-ost-flip">翻至英文</button>
+          <a download>保存原图</a>
+          <button type="button" class="nw-ost-close" autofocus>关闭</button>
+        </div>
+      </dialog>
     </div>
 
     <div class="nw-ost-playlist">
