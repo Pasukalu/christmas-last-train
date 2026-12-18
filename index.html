@@ -1,497 +1,338 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>圣诞末班车 · Christmas Last Train XR — 一个可以走进去的圣诞夜音乐盒</title>
-  <meta name="description" content="【PICO Space Program 参赛作品】《圣诞末班车》v4.2.0「晚安，旅人」——North Window Studio 基于 PICO Spatial SDK 6.3 零引擎原生自研的混合现实叙事解谜体验。90 FPS 满帧、10 首原创配乐、左墙雪景窗与 MR 桌面回程小火车。" />
-  <meta property="og:title" content="圣诞末班车 · Christmas Last Train XR" />
-  <meta property="og:description" content="一个可以走进去的圣诞夜音乐盒 · PICO Spatial SDK 原生 MR/VR 叙事游戏 v4.2.0" />
-  <meta property="og:image" content="./assets/img/kv-hero.webp" />
-  <link rel="icon" type="image/png" href="./assets/img/favicon.png" />
-  <link rel="apple-touch-icon" href="./assets/img/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞末班车 · 官方网站 | Christmas Last Train XR</title>
+<meta name="theme-color" content="#071522">
+<meta name="description" content="平安夜 23:45，狐狸车长杜松为你留了座。戴上 PICO 头显，跟随 1225 号列车穿越二十八年，把迟到的信送回家。">
+<meta property="og:title" content="圣诞末班车 · 一个可以走进去的圣诞夜音乐盒">
+<link rel="canonical" href="https://pasukalu.github.io/christmas-last-train/">
+<meta property="og:url" content="https://pasukalu.github.io/christmas-last-train/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pasukalu.github.io/christmas-last-train/assets/art/share.jpg">
+<meta property="og:description" content="平安夜 23:45，狐狸车长杜松为你留了座。跟随 1225 号列车，把迟到的信送回家。">
+<meta name="author" content="帕苏卡露（Pasukalu）">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preload" as="image" href="assets/art/station.webp">
+<link rel="preload" as="image" href="assets/art/wordmark.webp">
+<link rel="stylesheet" href="styles.css?v=1225a">
+<link rel="stylesheet" href="cast.css?v=1225a">
+<link rel="stylesheet" href="record.css?v=1225a">
+<script defer src="cast.js?v=1225a"></script>
+<script defer src="record.js?v=1225a"></script>
+<script defer src="app.js?v=1225a"></script>
 </head>
 <body>
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- 顶部导航栏 -->
-  <header class="navbar" id="navbar">
-    <div class="nav-inner">
-      <a class="brand" href="#hero">
-        <img src="./assets/img/icon-192.png" alt="圣诞末班车图标" />
-        <span class="brand-text">
-          <span class="brand-title">圣诞末班车</span>
-          <span class="brand-sub">NO. 1225 · NORTH WINDOW</span>
-        </span>
-      </a>
-
-      <nav class="nav-links" id="nav-links" aria-label="主导航">
-        <a href="#cinema">宣传片影院</a>
-        <a href="#journey">时空邮路</a>
-        <a href="#gallery">4.2.0 图鉴</a>
-        <a href="#characters">角色档案</a>
-        <a href="#ost">车载黑胶</a>
-        <a href="#ticket">纪念票工坊</a>
-        <a href="#specs">技术规格</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="nav-chip" id="nav-bgm-btn" type="button" title="播放或暂停主题曲">
-          <span id="nav-bgm-icon">♪</span>
-          <span id="nav-bgm-text">主题曲</span>
-        </button>
-        <button class="nav-chip" id="snow-toggle-btn" type="button" title="切换飘雪氛围">❄ 飘雪</button>
-        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="展开菜单">☰</button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <!-- 1. HERO 主视觉 -->
-    <section class="hero" id="hero">
-      <div class="hero-bg">
-        <img src="./assets/img/kv-hero.webp" alt="圣诞末班车 v4.2.0 主视觉" />
-      </div>
-
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="hero-kicker">
-            <span class="pill-badge">✦ PICO Space Program 参赛作品</span>
-            <span class="pill-badge subtle">PICO Spatial SDK 6.3 · v4.2.0「晚安，旅人」</span>
-          </div>
-
-          <h1 class="hero-title">圣诞末班车</h1>
-          <p class="hero-en">Christmas Last Train XR · No. 1225</p>
-          <div class="hero-rule"></div>
-
-          <p class="hero-slogan">一个可以走进去的圣诞夜音乐盒</p>
-          <p class="hero-desc">
-            戴上 PICO，不用腾出大客厅，也不用扫描房间——你的真实卧室左墙会悄然推开一扇飘雪木窗，窗外极光下驶过 6 米星桥列车，而狐狸车长「杜松」将把一列发光的 1225 号小火车直接开上你的桌面。
-          </p>
-
-          <div class="hero-ctas">
-            <a class="btn btn-primary" href="#cinema">▶ 观看官方宣传片</a>
-            <a class="btn btn-gold" href="#ost">♪ 试听 10 首原创黑胶</a>
-            <a class="btn btn-ghost" href="#ticket">✦ 定制平安夜纪念票</a>
-          </div>
-
-          <div class="hero-metrics">
-            <div class="metric-card">
-              <span class="metric-val">90 FPS</span>
-              <span class="metric-lbl">PICO 真机满帧</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val">3.85s</span>
-              <span class="metric-lbl">全量资源冷启</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val">24+1 关</span>
-              <span class="metric-lbl">三章与第零站</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val">10 首</span>
-              <span class="metric-lbl">原创空间配乐</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-showcase">
-          <div class="hero-poster-card">
-            <img src="./assets/img/cover-square.webp" alt="圣诞末班车绘本封面" id="hero-cover-img" />
-            <button class="hero-play-fab" id="hero-play-btn" type="button" aria-label="立即播放宣传片">▶</button>
-            <div class="hero-ticket-strip">
-              <span>🚂 23:45 平安夜发车 · 为你留座</span>
-              <span>North Window Studio</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 双宣传片影院 -->
-    <section class="section" id="cinema">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 官方宣传片影院 · OFFICIAL TRAILERS</span>
-          <h2 class="sec-title">推开房间的雪夜之窗</h2>
-          <p class="sec-sub">实机 MR 交互演示与概念预告片同场放映，感受零引擎 PICO 原生空间计算的温暖质感</p>
-        </div>
-
-        <div class="cinema-tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-video="gameplay">🎬 MR 实机演示《开进房间的音乐盒》(90s)</button>
-          <button class="tab-btn" type="button" data-video="concept">❄️ 概念预告 PV《留一盏灯》(27s)</button>
-          <button class="tab-btn" type="button" data-video="short">✨ 精华短片《1225 号启程》(32s)</button>
-        </div>
-
-        <div class="brass-frame cinema-shell">
-          <div class="cinema-grid">
-            <div class="video-stage">
-              <video
-                id="main-video"
-                src="./assets/video/pv-gameplay.mp4"
-                controls
-                playsinline
-                webkit-playsinline
-                preload="none"
-                poster="./assets/img/kv-hero.webp">
-                您的浏览器暂不支持 HTML5 视频播放。
-              </video>
-            </div>
-
-            <div class="cinema-info">
-              <div>
-                <div class="cinema-tag" id="vid-tag">MR REALTIME CAPTURE · 90 SECONDS</div>
-                <h3 class="cinema-title" id="vid-title">《开进房间的音乐盒》MR 实机演示</h3>
-                <p class="cinema-desc" id="vid-desc">
-                  戴上 PICO，真实房间不会消失，而是在漫天飞雪中化作一座可以走进去的圣诞夜音乐盒。本片融合概念镜头与 PICO Spatial 实机录屏，配乐与空间音效均来自项目原声。
-                </p>
-                <ul class="cinema-highlights" id="vid-highlights">
-                  <li>左墙无遮挡景深雪景窗，支持自由拖动、旋转与召回</li>
-                  <li>极光与满月下轰鸣驶过的 6 米物理轨道星桥列车</li>
-                  <li>四件旧物唤醒钢琴 / 弦乐 / 钟琴 / 八音盒分轨四重奏</li>
-                  <li>通关后把木轨拖上现实桌面，迎接挥手的杜松与全程金票</li>
-                </ul>
-              </div>
-              <div class="cinema-quote" id="vid-quote">
-                「那晚我们坐齐了，今天也给你留了座。」
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 黄铜钟时空邮路 & 4.2.0 更新 -->
-    <section class="section" id="journey">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 时空邮路 · WORLDVIEW &amp; v4.2.0</span>
-          <h2 class="sec-title">拨动黄铜钟，穿越二十八年雪夜</h2>
-          <p class="sec-sub">从 1998 年七岁窗边留下的暖灯，到 2026 年地图上不存在的第零站——点击年份体验车厢黄铜钟回溯</p>
-        </div>
-
-        <div class="clock-nav" id="clock-nav">
-          <button class="era-btn active" type="button" data-era="1998">
-            <span class="era-year">1998</span>
-            <span class="era-name">第一站 · 留灯巷</span>
-          </button>
-          <button class="era-btn" type="button" data-era="2008">
-            <span class="era-year">2008</span>
-            <span class="era-name">第二站 · 风铃桥</span>
-          </button>
-          <button class="era-btn" type="button" data-era="2026">
-            <span class="era-year">2026</span>
-            <span class="era-name">第三站 · 北星台</span>
-          </button>
-          <button class="era-btn" type="button" data-era="zero">
-            <span class="era-year">第零站</span>
-            <span class="era-name">把那一夜摆回来</span>
-          </button>
-          <button class="era-btn" type="button" data-era="v42">
-            <span class="era-year">v4.2.0</span>
-            <span class="era-name">晚安，旅人</span>
-          </button>
-        </div>
-
-        <div class="brass-frame era-panel" id="era-panel">
-          <div class="era-media" id="era-media-wrap">
-            <img id="era-img" src="./assets/img/world-chapters.webp" alt="时空邮路插画" loading="lazy" />
-          </div>
-          <div class="era-copy">
-            <div class="era-copy-badge" id="era-badge">CHAPTER 01 · 1998 · 留灯巷</div>
-            <h3 id="era-title">七岁的小满，为晚归的爸爸留了一盏灯</h3>
-            <p id="era-desc">
-              暴雪平安夜，爸爸说会搭末班车回来。列车晚点，父女错过；七岁的小满在结霜的木窗上画下星星，点亮巷口暖灯。在第一章里，你将通过窗灯暗号、结霜画星与信件投递，重拾那夜的微光。
-            </p>
-            <div class="era-tags" id="era-tags">
-              <span class="mini-tag">窗灯暗号解谜</span>
-              <span class="mini-tag">结霜窗手绘连星</span>
-              <span class="mini-tag">配乐：03 Leave a Light</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4.2.0「晚安，旅人」四大全新特性 -->
-        <div class="v42-grid">
-          <article class="v42-card">
-            <div class="v42-icon">🔮</div>
-            <h4>水晶球微缩世界</h4>
-            <p>支持空间拖动、双击拉近细赏与再点放回，玻璃球罩内藏有留灯巷小屋、风铃桥、北星台与绕行微型列车。</p>
-          </article>
-          <article class="v42-card">
-            <div class="v42-icon">🦊</div>
-            <h4>杜松头耳尾互动与挥别</h4>
-            <p>轻触头部获取提示，抚摸左右耳与尾巴收获不同动作反馈；终章回信前摘帽鞠躬挥别，衔接雪桥全程金票。</p>
-          </article>
-          <article class="v42-card">
-            <div class="v42-icon">🌌</div>
-            <h4>通关后「陪伴旅程」</h4>
-            <p>从手账开启 10 分钟、20 分钟或不限时静心乘车，循环驶过雪村、星光冰湖、极光山谷与雪林，可听黑胶、读信、赏球。</p>
-          </article>
-          <article class="v42-card">
-            <div class="v42-icon">🎁</div>
-            <h4>12 月 25 日圣诞专属礼物</h4>
-            <p>圣诞当天呈现戴圣诞帽的杜松与专属礼物盒，拆开后每年限领一次并珍藏于手账：「辛苦了一整年，今晚就好好休息吧。」</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 4.2.0 全套宣传图鉴 -->
-    <section class="section" id="gallery">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 4.2.0 全套视觉图鉴 · MEDIA GALLERY</span>
-          <h2 class="sec-title">每一帧都是温暖的圣诞手账</h2>
-          <p class="sec-sub">收录 4.2.0 全套 11 张官方宣传图及角色、世界观典藏视觉，点击任意图片可高清全屏细赏</p>
-        </div>
-
-        <div class="gallery-filters" id="gallery-filters">
-          <button class="tab-btn active" type="button" data-filter="all">全部视觉 (15)</button>
-          <button class="tab-btn" type="button" data-filter="feature">空间亮点 (7)</button>
-          <button class="tab-btn" type="button" data-filter="poster">主视觉与海报 (4)</button>
-          <button class="tab-btn" type="button" data-filter="character">角色与世界观 (4)</button>
-        </div>
-
-        <div class="gallery-grid" id="gallery-grid"></div>
-      </div>
-    </section>
-
-    <!-- 5. 角色档案 & 摸摸杜松互动 -->
-    <section class="section" id="characters">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 角色档案 · CHARACTER DOSSIER</span>
-          <h2 class="sec-title">狐狸车长杜松 × 跨越 28 年的四时光影</h2>
-          <p class="sec-sub">从 1998 年亮着暖灯的窗巷，到 2026 年雪夜归途——车厢里的每一位旅人都在为你留着座</p>
-        </div>
-
-        <div class="brass-frame char-shell">
-          <div class="char-tabs">
-            <button class="tab-btn active" type="button" data-char="overview">全员图鉴 · 四时光影</button>
-            <button class="tab-btn" type="button" data-char="juniper">角色档案 01 · 狐狸车长杜松</button>
-            <button class="tab-btn" type="button" data-char="family">角色档案 02 · 小满与父亲</button>
-          </div>
-
-          <div class="char-visual" id="char-visual">
-            <img id="char-img" src="./assets/img/char-overview.webp" alt="角色图鉴" loading="lazy" />
-          </div>
-
-          <div class="juniper-box">
-            <div>
-              <span class="pill-badge subtle">v4.2.0 彩蛋体验 · 摸摸车长杜松</span>
-              <div class="juniper-actions" id="juniper-actions">
-                <button class="pet-btn active" type="button" data-pet="head">🎩 轻触头部（提示）</button>
-                <button class="pet-btn" type="button" data-pet="earL">🦊 摸摸左耳</button>
-                <button class="pet-btn" type="button" data-pet="earR">🦊 摸摸右耳</button>
-                <button class="pet-btn" type="button" data-pet="tail">✨ 摸摸尾巴</button>
-                <button class="pet-btn" type="button" data-pet="xmas">🎄 12月25日圣诞信</button>
-              </div>
-            </div>
-            <div class="juniper-reply" id="juniper-reply">
-              <span>「车厢里有点冷的话，可以先看看窗外的极光——需要提示时轻触我的头顶就好。」</span>
-              <small>杜松 · 1225 次北窗邮车绒布狐狸列车长（游戏中支持头部、双耳、尾巴独立 3D 交互反馈）</small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. 车载黑胶唱片机 · 10 首原创配乐 -->
-    <section class="section" id="ost">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 车载黑胶 · ORIGINAL SOUNDTRACK</span>
-          <h2 class="sec-title">10 首原创空间配乐在线试听</h2>
-          <p class="sec-sub">包含钢琴、弦乐、钟琴、八音盒四轨分轨主题与午夜列车空间环境音，点击曲目即刻旋转黑胶聆听</p>
-        </div>
-
-        <div class="brass-frame ost-grid">
-          <div class="turntable-panel">
-            <div class="vinyl-stage">
-              <div class="vinyl-disc" id="vinyl-disc">
-                <div class="vinyl-label">
-                  <img id="vinyl-cover" src="./assets/img/album-01.webp" alt="唱片封面" />
-                </div>
-              </div>
-              <svg class="tonearm" id="tonearm" viewBox="0 0 80 160" aria-hidden="true">
-                <circle cx="56" cy="22" r="14" fill="#2b2114" stroke="#e7c278" stroke-width="2.5" />
-                <circle cx="56" cy="22" r="5" fill="#e7c278" />
-                <path d="M56 28 L42 118 L24 138" fill="none" stroke="#e7c278" stroke-width="4.5" stroke-linecap="round" />
-                <rect x="14" y="132" width="16" height="10" rx="2" transform="rotate(-35 22 137)" fill="#a4303e" stroke="#fff0cf" stroke-width="1.2" />
-              </svg>
-            </div>
-
-            <h3 class="now-playing-title" id="ost-title">01 The Last Christmas Train</h3>
-            <p class="now-playing-sub" id="ost-desc">标题画面、主菜单及主题旋律</p>
-
-            <div class="eq-bars" id="eq-bars" aria-hidden="true">
-              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
-              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
-              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
-              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
-            </div>
-
-            <div class="audio-progress">
-              <span id="ost-cur">0:00</span>
-              <input id="ost-seek" type="range" min="0" max="100" value="0" aria-label="播放进度" />
-              <span id="ost-dur">0:00</span>
-            </div>
-
-            <div class="audio-controls">
-              <button class="ctrl-btn" id="ost-prev" type="button" aria-label="上一首">⏮</button>
-              <button class="ctrl-btn main" id="ost-play" type="button" aria-label="播放或暂停">▶</button>
-              <button class="ctrl-btn" id="ost-next" type="button" aria-label="下一首">⏭</button>
-            </div>
-
-            <!-- 爸爸的三声敲门暗号 · 网页小彩蛋 -->
-            <div class="chime-box">
-              <div class="chime-box-title">🔔 谜题彩蛋：敲响爸爸回家的三声风铃暗号（低 · 高 · 中）</div>
-              <div class="chime-bells">
-                <button class="bell-btn" type="button" data-bell="low">❄️ 蓝雪铃（低）</button>
-                <button class="bell-btn" type="button" data-bell="mid">🌙 红月铃（中）</button>
-                <button class="bell-btn" type="button" data-bell="high">⭐ 绿星铃（高）</button>
-              </div>
-              <div class="chime-status" id="chime-status">按顺序轻触「低 → 高 → 中」试试看</div>
-            </div>
-          </div>
-
-          <div class="track-list" id="track-list"></div>
-        </div>
-        <audio id="ost-audio" preload="none"></audio>
-      </div>
-    </section>
-
-    <!-- 7. 平安夜纪念票定制工坊 -->
-    <section class="section" id="ticket">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 平安夜纪念票工坊 · COMMEMORATIVE TICKET</span>
-          <h2 class="sec-title">印制一张属于你的 1225 号车票</h2>
-          <p class="sec-sub">采用游戏内真实四款结局典藏票面原图，写下今年平安夜的寄语与署名，纯本地即时生成高清纪念票下载珍藏</p>
-        </div>
-
-        <div class="brass-frame ticket-studio">
-          <div class="ticket-preview-wrap">
-            <div class="ticket-canvas-box">
-              <canvas id="ticket-canvas" width="1664" height="656"></canvas>
-            </div>
-            <p class="ticket-hint">全部渲染均在您的浏览器本地完成，不上传任何文字或图片数据</p>
-          </div>
-
-          <div class="ticket-form">
-            <div class="form-group">
-              <label><span>选择典藏票面</span><span>4 款游戏原版</span></label>
-              <div class="ticket-styles" id="ticket-styles">
-                <button class="style-pill active" type="button" data-ticket="reunion">🎄 终点 · 团圆</button>
-                <button class="style-pill" type="button" data-ticket="goldpass">✨ 全程 · 金票</button>
-                <button class="style-pill" type="button" data-ticket="pastpass">🕯️ 寄往 · 从前</button>
-                <button class="style-pill" type="button" data-ticket="futurepass">🌌 开往 · 以后</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="ticket-wish"><span>平安夜寄语</span><span id="wish-count">14 / 24</span></label>
-              <input class="field-input" id="ticket-wish" type="text" maxlength="24" value="迟到了二十八年，终于到家了。" placeholder="写下一句给今年或明年圣诞的话…" />
-              <div class="wish-presets" id="wish-presets">
-                <button class="wish-chip" type="button">今年平安夜，也要一起回家。</button>
-                <button class="wish-chip" type="button">愿每一盏窗灯，都等到归人。</button>
-                <button class="wish-chip" type="button">辛苦了一整年，今晚好好休息。</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="ticket-sig"><span>旅人署名</span><span>最多 10 字</span></label>
-              <input class="field-input" id="ticket-sig" type="text" maxlength="10" value="北窗旅人" placeholder="你的署名" />
-            </div>
-
-            <div class="form-group">
-              <label for="ticket-serial"><span>车票编号</span><span>No.</span></label>
-              <div class="serial-row">
-                <input class="field-input" id="ticket-serial" type="text" maxlength="14" value="20261225-1225" />
-                <button class="btn btn-gold" id="serial-rand" type="button" style="padding: 10px 16px;">🎲 随机</button>
-              </div>
-            </div>
-
-            <div class="ticket-actions">
-              <button class="btn btn-primary" id="ticket-download" type="button">⬇ 保存高清纪念票 (PNG)</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. PICO 原生技术规格与游玩指南 -->
-    <section class="section" id="specs">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill-badge">✦ 工程实力与零门槛体验 · TECH SPECS</span>
-          <h2 class="sec-title">零第三方引擎，PICO 原生空间架构</h2>
-          <p class="sec-sub">纯 PICO Spatial SDK 6.3 + Kotlin + Jetpack Compose + 自研 ECS 打造，兼顾真机满帧与卧室坐姿舒适体验</p>
-        </div>
-
-        <div class="specs-grid">
-          <div class="spec-img-card" data-lb-src="./assets/img/tech-spec.webp" data-lb-title="PICO 真机实测与原生自研技术规格" data-lb-desc="90/90 FPS 满帧、3.85 秒冷启，v4.2.0 单元测试已扩展至 76 项全绿">
-            <img src="./assets/img/tech-spec.webp" alt="PICO 真机实测与技术规格" loading="lazy" />
-          </div>
-          <div class="spec-img-card" data-lb-src="./assets/img/feat-05-entrances.webp" data-lb-title="三种启程方式与坐姿小空间友好" data-lb-desc="3 分钟快速体验、三站速览、24 关完整主线，免房间扫描坐着即可畅玩">
-            <img src="./assets/img/feat-05-entrances.webp" alt="双路演入口与零门槛体验" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="specs-cards">
-          <div class="spec-tile">
-            <strong>90 / 90 FPS</strong>
-            <span>PICO 真机满帧实测</span>
-            <p>自研 ECS 与轻量 `.rail` 模型 + ASTC/WebP 纹理管线，主页、重逢与陪伴旅程丝滑稳帧。</p>
-          </div>
-          <div class="spec-tile">
-            <strong>76 项全绿</strong>
-            <span>v4.2.0 自动化测试覆盖</span>
-            <p>覆盖三章解谜状态机、第零站记忆重建、陪伴旅程计时、跨年时间胶囊与 12 月 25 日圣诞礼物逻辑。</p>
-          </div>
-          <div class="spec-tile">
-            <strong>免扫描坐姿</strong>
-            <span>卧室小空间与舒适模式</span>
-            <p>无需大客厅与房间扫描权限，支持手势捏合/拖拽与手柄射线，提供柔光舒适、大字号与左手习惯。</p>
-          </div>
-          <div class="spec-tile">
-            <strong>零云端上传</strong>
-            <span>隐私透明与离线安心</span>
-            <p>全应用无网络权限，时间胶囊与空间锚点仅存于本机，手账内置一键清除个人寄语与锚点入口。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 页脚 -->
-  <footer class="footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <h3>圣诞末班车 · Christmas Last Train XR</h3>
-        <p>North Window Studio · PICO Space Program 2026 参赛作品 · 版本 v4.2.0「晚安，旅人」</p>
-        <p style="margin-top: 4px;">包名 <code>studio.northwindow.lasttrain</code> · PICO Spatial SDK 6.3 原生打造</p>
-      </div>
-      <div class="footer-meta">
-        <div>开发者联系：<a href="mailto:mrpascalpa@icloud.com">mrpascalpa@icloud.com</a></div>
-        <div style="margin-top: 6px; color: var(--text-muted);">愿每一盏平安夜亮着的窗灯，都能等到归家的人。</div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- 高清图鉴 Lightbox 弹窗 -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片大图预览">
-    <button class="lb-close" id="lb-close" type="button" aria-label="关闭">✕</button>
-    <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="上一张">‹</button>
-    <div class="lb-stage">
-      <img id="lb-img" src="" alt="" />
-    </div>
-    <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="下一张">›</button>
-    <div class="lb-caption" id="lb-caption"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" d="M16 0l2 12 8-6-6 8 12 2-12 2 6 8-8-6-2 12-2-12-8 6 6-8-12-2 12-2-6-8 8 6z"/></symbol>
+<symbol id="engine" viewBox="0 0 70 52">
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 30A19 19 0 1 1 54 30M18 26a17 17 0 1 1 34 0M22 36 11 48l19-8m18-4 11 12-19-8M15 25 1 22l5 5 13 2M16 32l-9-2 5 5 8 1m35-11 14-3-5 5-13 2m3 3 9-2-5 5-8 1M25 36V16l-3-2q13-6 26 0l-3 2v20zM24 39h22l4 5H20zM29 45l-1 4h14l-1-4M25 17h20M29 24v-4h12v4"/><circle cx="35" cy="30" r="4.5"/><path d="M23 47h24M30 15h10M27 32h2m12 0h2"/></g>
+<path fill="currentColor" d="m35 0 1.6 4.9L42 6l-5.4 1.2L35 12l-1.6-4.8L28 6l5.4-1.1zM35 26l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></symbol>
+<symbol id="stamp" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h26v6a3 3 0 0 0 0 6v6H3v-6a3 3 0 0 0 0-6z"/><path d="M21 8v17" stroke-dasharray="3 2"/></g><path fill="currentColor" d="m12 11 1.4 3.5L17 16l-3.6 1.5L12 21l-1.4-3.5L7 16l3.6-1.5z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3.8Q6 2 7.8 3l13 8q1.5 1 0 2l-13 8Q6 22 6 20z" fill="currentColor"/></symbol>
+<symbol id="headset" viewBox="0 0 34 26"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 5q12-2.8 24 0 3 .7 3 5v7q0 5-6 5h-3q-2 0-4-3-2-3-4 0-2 3-4 3H7q-5 0-5-5v-7q0-4.3 3-5Z"/><path fill="currentColor" d="M6 10h2v4H6zm20 0h2v4h-2z"/></symbol>
+<symbol id="arr" viewBox="0 0 40 20"><path d="M0 10h37L28 2m9 8-9 8" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="mail" viewBox="0 0 28 24"><path d="M2 4h24v16H2zM2 5l12 9L26 5M2 20l9-8m6 0 9 8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="close" viewBox="0 0 30 30"><path stroke="currentColor" stroke-width="1.6" d="M5 5l20 20m0-20L5 25"/></symbol>
+</defs></svg>
+<a class="skip" href="#route">跳至时空邮路</a>
+<header id="mast">
+<a class="sign" href="#home" aria-label="圣诞末班车首页"><svg><use href="#engine"/></svg><span>圣诞末班车<small>CHRISTMAS LAST TRAIN</small></span></a>
+<nav id="nav" aria-label="章节导航">
+<a href="#home" aria-current="location">首页</a><a href="#route">时空邮路</a><a href="#cast">同行者</a><a href="#films">放映厅</a><a href="#spatial">空间体验</a><a href="#music">车载黑胶</a><a href="#gallery">冬夜画廊</a>
+</nav>
+<div class="utilities">
+<button id="sound" aria-label="播放原声" title="播放原声"><span></span><span></span><span></span><span></span><span></span></button>
+<a class="passLink" href="#ticket"><svg><use href="#stamp"/></svg>领取车票</a>
+<button id="burger" aria-label="展开导航" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+</div>
+<div id="lineProgress"></div>
+</header>
+<main>
+<section id="home" aria-label="圣诞末班车">
+<div class="opening">
+<div class="vista">
+  <img src="assets/art/station.webp" alt="雪夜里，杜松提着马灯，等候驶过星桥的末班车" fetchpriority="high">
+  <div class="light"></div><div class="smoke"></div>
+  <button class="lamplight" aria-label="打开杜松的信"><svg><use href="#mail"/></svg></button>
+</div>
+</div>
+<canvas id="flurry" aria-hidden="true"></canvas>
+<div class="identity">
+<h1><img src="assets/art/wordmark.webp" alt="圣诞末班车" fetchpriority="high"></h1>
+<div class="roman"><i></i>CHRISTMAS LAST TRAIN<i></i></div>
+<p>一个可以走进去的圣诞夜音乐盒</p>
+<div class="actions">
+<button class="foil" data-film="concept" title="《留一盏灯》概念 PV · 00:27" aria-label="播放《留一盏灯》概念 PV"><svg><use href="#play"/></svg>观看概念 PV</button>
+<button class="foil dark" data-film="mr" title="《开进房间的音乐盒》MR 实机演示 · 01:30" aria-label="播放《开进房间的音乐盒》MR 实机演示"><svg><use href="#headset"/></svg>MR 实机演示</button>
+</div>
+</div>
+<div class="hud">
+<span class="platform"><svg><use href="#headset"/></svg><b>PICO</b><i></i>混合现实叙事解谜</span>
+<a class="explore" href="#route" aria-label="探索时空邮路"><span>向下探索</span><svg viewBox="0 0 52 30"><path fill="none" stroke="currentColor" d="m1 7 25 13L51 7M13 18l13 8 13-8"/><use href="#star" x="18" width="16" height="16"/></svg></a>
+<button class="clock" id="mailOpen" aria-label="阅读车长来信"><span><b>23:45</b><small>DEC. 24　·　NO. 1225</small></span><svg viewBox="0 0 70 70" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="35" cy="35" r="31"/><circle cx="35" cy="35" r="27" stroke-width="4" stroke-dasharray="1 1" pathLength="120"/><path d="M35 11v5m0 38v5M11 35h5m38 0h5M32 20l3 15H14" stroke-width="2"/></g><use href="#star" x="28" y="28" width="14" height="14"/></svg></button>
+</div>
+</section>
+<section id="route" aria-label="时空邮路">
+<div class="storyscape"><img loading="lazy" src="assets/art/a2.webp" alt=""></div>
+<div class="storycopy">
+<div class="overline"><svg><use href="#star"/></svg>时空邮路　 /　TIME POST</div>
+<div id="memoryText" aria-live="polite"></div>
+<button id="puzzle" class="foil dark"></button>
+</div>
+<div id="railway" aria-label="选择目的地">
+<button data-stop="0"><em>1998</em><i></i>留灯巷</button>
+<button data-stop="1"><em>2008</em><i></i>风铃桥</button>
+<button data-stop="2"><em>2026</em><i></i>北星台</button>
+<button data-stop="3"><em>00:00</em><i></i>第零站</button>
+</div>
+</section>
+<section id="cast" aria-labelledby="cast-heading" data-cast-id="juniper">
+  <div class="cast-scene" aria-hidden="true">
+    <img class="cast-landscape" src="assets/cast/bg00.webp" alt="" loading="lazy" decoding="async">
   </div>
+  <div class="cast-inner">
+    <h2 id="cast-heading">
+      <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor">
+        <path d="M0 16h12m24 0h12M10 16l14-14 14 14-14 14z"/>
+        <path fill="currentColor" stroke="none" d="M24 6q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z"/>
+      </svg>
+      同行者 <span lang="en">Travel Companions</span>
+    </h2>
 
-  <script src="./app.js" defer></script>
-</body>
-</html>
+    <div class="cast-stage">
+      <svg class="cast-orrery" viewBox="-320 -320 640 640" fill="none" stroke="currentColor" aria-hidden="true">
+        <defs>
+          <g id="cast-north">
+            <path d="M-6-294 0-319 6-294 0-270Z" fill="currentColor"/>
+            <path d="M-17-294 0-297 17-294 0-291Z" fill="currentColor"/>
+          </g>
+        </defs>
+        <circle r="294" stroke-opacity=".75"/>
+        <circle r="286" stroke-width="9" pathLength="180" stroke-dasharray=".07 .93"/>
+        <circle r="286" stroke-width="19" pathLength="36" stroke-dasharray=".03 .97"/>
+        <circle r="263" stroke-opacity=".62"/>
+        <circle r="252" stroke-dasharray="2 8"/>
+        <use href="#cast-north"/>
+        <use href="#cast-north" transform="rotate(90)"/>
+        <use href="#cast-north" transform="rotate(180)"/>
+        <use href="#cast-north" transform="rotate(270)"/>
+      </svg>
+      <button class="cast-actor" type="button" aria-label="轻触杜松，切换神态和台词">
+        <img class="cast-portrait" alt="" src="assets/cast/juniper.webp" loading="lazy" decoding="async">
+        <span class="cast-hint">
+          <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 4h24v16H2z M2 4l12 10L26 4M2 20l9-9m15 9-9-9"/>
+          </svg>换一句
+        </span>
+      </button>
+    </div>
+
+    <div class="cast-details" aria-live="polite" aria-atomic="true">
+      <div class="cast-profile">
+        <div class="cast-name"><h3>杜松</h3><span lang="en">Juniper</span></div>
+        <p class="cast-post">1225 次北窗邮车<span></span>狐狸车长</p>
+        <p class="cast-story">小满的爸爸替它缝了顶一模一样的车长帽。它第一次值夜班，在留灯巷三楼的窗台上。</p>
+      </div>
+      <blockquote class="cast-line">有些车会晚点，但灯会一直留着。</blockquote>
+    </div>
+
+    <div class="cast-roster" role="group" aria-label="选择同行者">
+      <button type="button" data-person="juniper" aria-pressed="true">
+        <span><img src="assets/cast/juniper-icon.webp" alt="" loading="lazy"></span>杜松
+      </button>
+      <button type="button" data-person="lantern" aria-label="1998 年的小满" aria-pressed="false">
+        <span><img src="assets/cast/lantern-icon.webp" alt="" loading="lazy"></span>1998
+      </button>
+      <button type="button" data-person="chime" aria-label="2008 年的小满" aria-pressed="false">
+        <span><img src="assets/cast/chime-icon.webp" alt="" loading="lazy"></span>2008
+      </button>
+      <button type="button" data-person="star" aria-label="2026 年的小满" aria-pressed="false">
+        <span><img src="assets/cast/star-icon.webp" alt="" loading="lazy"></span>2026
+      </button>
+      <button type="button" data-person="father" aria-pressed="false">
+        <span><img src="assets/cast/father-icon.webp" alt="" loading="lazy"></span>爸爸
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<section id="films" aria-labelledby="cinema-title">
+<div class="chap">
+<div class="overline">OFFICIAL FILMS</div>
+<h2 id="cinema-title">列车放映厅</h2>
+</div>
+<div class="theatre">
+<button data-film="concept" class="reel">
+<span class="frame"><img loading="lazy" src="assets/films/concept.webp" alt="车厢里的杜松"><i><svg><use href="#play"/></svg></i><time>00:27</time></span>
+<span class="strip"><small>01　/　概念 PV</small><strong>留一盏灯</strong></span>
+</button>
+<button data-film="mr" class="reel">
+<span class="frame"><img loading="lazy" src="assets/films/mr.webp" alt="列车穿过极光下的星桥"><i><svg><use href="#play"/></svg></i><time>01:30</time></span>
+<span class="strip"><small>02　/　MR 实机演示</small><strong>开进房间的音乐盒</strong></span>
+</button>
+</div>
+<div class="film-credit">制作人：帕苏卡露（Pasukalu）</div>
+</section>
+<section id="spatial" aria-labelledby="spatialTitle">
+<div class="porthole">
+<div class="glass">
+<img loading="lazy" src="assets/art/room5.webp" alt="未启动体验时的模拟房间">
+<img loading="lazy" src="assets/art/room24.webp" alt="房间里的雪景窗与杜松" id="layer">
+<div class="divider"><i>‹<svg><use href="#star"/></svg>›</i></div>
+<input type="range" min="0" max="100" value="72" id="compare" aria-label="拖动对比原房间与游戏场景">
+</div>
+<div class="finial"><svg><use href="#star"/></svg></div>
+</div>
+<div class="exhibit">
+<div class="overline"><svg><use href="#star"/></svg>MIXED REALITY</div>
+<h2 id="spatialTitle">房间里的车站</h2>
+<div class="roomTabs"><button aria-pressed="true">雪窗初开</button><button aria-pressed="false">驶入车厢</button><button aria-pressed="false">第零站</button></div>
+<p id="spaceStory" aria-live="polite">戴上 PICO 头显，墙上多了一扇落雪的窗。杜松就坐在行李箱上，等你伸手接过第一张车票。</p>
+<small>左右拖动窗中星标，对比游戏前后的画面。<br>画面来自 PICO 模拟器录制。</small>
+<button class="outlineLink" id="guide"><svg><use href="#headset"/></svg>PICO 游玩指南 <svg><use href="#arr"/></svg></button>
+</div>
+</section>
+<section id="music" class="nw-ost" aria-labelledby="nw-ost-title">
+  <div class="nw-ost-layout">
+    <div class="nw-ost-heading">
+      <div class="nw-ost-kicker" lang="en">ORIGINAL SOUNDTRACK</div>
+      <h2 id="nw-ost-title">车载黑胶</h2>
+    </div>
+
+    <div class="nw-ost-phonograph">
+      <button class="nw-ost-stage" type="button" aria-label="播放唱片">
+        <span class="nw-ost-platter" aria-hidden="true">
+          <span class="nw-ost-vinyl"></span>
+          <span class="nw-ost-label">
+            <img src="assets/img/album-01.webp" alt="" loading="lazy">
+            <svg viewBox="0 0 200 200" focusable="false">
+              <defs><path id="nw-ost-ring" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs>
+              <g fill="none" stroke="currentColor">
+                <circle cx="100" cy="100" r="97"/>
+                <circle cx="100" cy="100" r="94" stroke-width=".5"/>
+                <circle cx="100" cy="100" r="79" stroke-width="1.5"/>
+              </g>
+              <text fill="currentColor" font-family="Georgia,serif" font-size="8.5" letter-spacing="2"><textPath href="#nw-ost-ring" textLength="526">NORTH WINDOW STUDIO　✦　CHRISTMAS LAST TRAIN　✦　N° 1225　✦　STEREO　✦　33 ⅓ RPM　✦　</textPath></text>
+            </svg>
+          </span>
+          <span class="nw-ost-hub"></span>
+        </span>
+        <svg class="nw-ost-arm" viewBox="0 0 660 600" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="nw-ost-brass" x1="0" y1="0" x2="1" y2="0.23">
+              <stop stop-color="#56402c"/><stop offset=".12" stop-color="#967044"/><stop offset=".27" stop-color="#e6bd79"/><stop offset=".39" stop-color="#fff0c3"/><stop offset=".58" stop-color="#cca86d"/><stop offset=".84" stop-color="#795734"/><stop offset="1" stop-color="#e5c598"/>
+            </linearGradient>
+            <linearGradient id="nw-ost-chrome">
+              <stop stop-color="#423d3a"/><stop offset=".08" stop-color="#c6b491"/><stop offset=".25" stop-color="#ffffef"/><stop offset=".56" stop-color="#beb7a5"/><stop offset=".84" stop-color="#474442"/><stop offset="1" stop-color="#998670"/>
+            </linearGradient>
+            <linearGradient id="nw-ost-carbon">
+              <stop stop-color="#060a0c"/><stop offset=".25" stop-color="#29313b"/><stop offset=".36" stop-color="#41454a"/><stop offset=".58" stop-color="#21212a"/><stop offset="1" stop-color="#050609"/>
+            </linearGradient>
+            <radialGradient id="nw-ost-pin" cx="30%" cy="25%" r="80%">
+              <stop stop-color="#fffce7"/><stop offset=".39" stop-color="#e1bb78"/><stop offset=".86" stop-color="#86623e"/><stop offset="1" stop-color="#503a2c"/>
+            </radialGradient>
+          </defs>
+          <g fill="none" stroke="#d7b574">
+            <path d="M620 109 A46 46 0 0 1 574 156" opacity=".52"/>
+            <path d="M613 110H625M574 149V161M603 139l5 5" opacity=".72"/>
+            <path d="M574 388v-14M594 384l1 -7M554 384l-1 -7" opacity=".65"/>
+          </g>
+          <circle cx="574" cy="110" r="36" fill="#080c12" stroke="url(#nw-ost-brass)" stroke-width="3"/>
+          <circle cx="574" cy="110" r="30" fill="url(#nw-ost-brass)"/>
+          <circle cx="574" cy="110" r="26" fill="#161a1d"/>
+          <rect x="548" y="296" width="52" height="17" rx="6" fill="url(#nw-ost-carbon)" stroke="#8e7652"/>
+          <rect x="553" y="291" width="7" height="27" rx="2" fill="url(#nw-ost-brass)"/>
+          <rect x="588" y="291" width="7" height="27" rx="2" fill="url(#nw-ost-brass)"/>
+          <g class="nw-ost-needle">
+            <rect x="568" y="36" width="12" height="323" rx="4" fill="url(#nw-ost-chrome)"/>
+            <rect x="552" y="35" width="44" height="39" rx="4" fill="url(#nw-ost-carbon)" stroke="#71604c"/>
+            <path d="M552 40h44M552 67h44" stroke="url(#nw-ost-brass)" stroke-width="4"/>
+            <rect x="564" y="128" width="20" height="40" rx="3" fill="url(#nw-ost-brass)"/>
+            <path d="M564 159h20M564 161h20" stroke="#5e402d"/>
+            <rect x="566" y="335" width="16" height="22" rx="2" fill="url(#nw-ost-carbon)"/>
+            <rect x="564" y="347" width="20" height="8" fill="url(#nw-ost-brass)"/>
+            <path d="M565 355h18l7 41v26h-32v-26z" fill="url(#nw-ost-carbon)" stroke="#a68b60"/>
+            <rect x="560" y="411" width="28" height="16" rx="2" fill="#822f26" stroke="#ca985a"/>
+            <path d="M564 419h20" stroke="#f0bd7d" stroke-width="1.5"/>
+            <circle cx="574" cy="371" r="3.2" fill="url(#nw-ost-pin)"/>
+            <circle cx="574" cy="398" r="3.2" fill="url(#nw-ost-pin)"/>
+            <path d="M584 372Q609 378 614 412" fill="none" stroke="url(#nw-ost-brass)" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="574" cy="110" r="20" fill="url(#nw-ost-pin)" stroke="#dfc28b"/>
+            <circle cx="574" cy="110" r="12" fill="#1a222a" stroke="#6c563c"/>
+            <path d="M574 100l2.2 7.8 7.8 2.2 -7.8 2.2 -2.2 7.8 -2.2 -7.8 -7.8 -2.2 7.8 -2.2z" fill="#f7d697"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <div class="nw-ost-playlist">
+      <div class="nw-ost-sides" role="group" aria-label="选择唱片面">
+        <button type="button" data-face="0" aria-pressed="true">SIDE A</button>
+        <button type="button" data-face="1" aria-pressed="false">SIDE B</button>
+        <span>33 ⅓ RPM</span>
+      </div>
+      <ol class="nw-ost-list" aria-label="曲目"></ol>
+    </div>
+
+    <div class="nw-ost-controls">
+      <div class="nw-ost-timebar">
+        <span class="nw-ost-elapsed">0:00</span>
+        <input type="range" class="nw-ost-seek" aria-label="播放进度" min="0" max="165" step="0.1" value="0">
+        <span class="nw-ost-total">2:45</span>
+      </div>
+      <div class="nw-ost-buttons">
+        <span class="nw-ost-status" aria-live="polite">01　圣诞末班车</span>
+        <button class="nw-ost-prev" type="button" aria-label="上一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2v14H4zM20 5 7 12l13 7z"/></svg>
+        </button>
+        <button class="nw-ost-switch" type="button" aria-label="播放">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="nw-ost-play-icon" d="M6 3.5 21 12 6 20.5z"/><path class="nw-ost-pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+        </button>
+        <button class="nw-ost-next" type="button" aria-label="下一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5h2v14h-2zM4 5l13 7-13 7z"/></svg>
+        </button>
+        <button class="nw-ost-repeat" type="button" aria-label="单曲循环" aria-pressed="false" title="单曲循环">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11V9a4 4 0 014-4h12l-3-3M21 13v2a4 4 0 01-4 4H5l3 3M19 5l-3 3M5 19l3-3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 11l2-1.5v5"/></svg>
+        </button>
+      </div>
+      <audio id="ostAudio" preload="metadata" src="assets/audio/01-christmas-last-train.mp3"></audio>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" aria-labelledby="galleryTitle">
+<div class="chap"><div class="overline">WINTER ARCHIVE</div><h2 id="galleryTitle">冬夜画廊</h2></div>
+<div class="categories"><button data-category="0">故事原画</button><button data-category="1">冬夜特刊</button><button data-category="2">游戏图鉴</button></div>
+<div class="carousel">
+<button class="turn prev" aria-label="上一张"><svg><use href="#arr"/></svg></button>
+<div class="prints"></div>
+<button class="turn next" aria-label="下一张"><svg><use href="#arr"/></svg></button>
+</div>
+<div class="cap" aria-live="polite"></div>
+</section>
+<section id="ticket" aria-labelledby="passTitle">
+<div class="counter">
+<div class="chap"><div class="overline">THE CHRISTMAS TICKET</div><h2 id="passTitle">平安夜纪念票</h2></div>
+<div class="desk"><div class="paper"><canvas width="1664" height="656" id="card" role="img" aria-label="纪念票实时预览"></canvas></div>
+<div id="swatches" aria-label="选择票面"><button data-key="reunion">团圆</button><button data-key="pastpass">从前</button><button data-key="futurepass">以后</button><button data-key="goldpass">金票</button></div>
+</div>
+<form id="custom">
+<label>写给旅人的话 <span id="len"></span><input id="wish" maxlength="24" placeholder="在这里写下你想说的话" autocomplete="off"></label>
+<div><label>署名<input id="author" maxlength="10" placeholder="北窗旅人" autocomplete="off"></label><label>车票编号<input id="serial" maxlength="16" value="1225-2345" autocomplete="off"></label></div>
+<button type="submit" class="foil" disabled><svg><use href="#stamp"/></svg>印制纪念票</button>
+<small id="passNote" role="status">仅在本机生成 PNG 图片</small>
+</form></div>
+</section>
+</main>
+<footer><a href="#home" class="sign"><svg><use href="#engine"/></svg><span>圣诞末班车<small>CHRISTMAS LAST TRAIN</small></span></a>
+<p><strong>制作人：帕苏卡露（Pasukalu）</strong>© North Window Studio　·　PICO Space Program 2026 参赛作品　·　v4.2.0</p><a href="mailto:mrpascalpa@icloud.com">联系工作室</a><a href="#home">返回顶部 ↑</a></footer>
+<dialog id="popup" aria-labelledby="modalTitle">
+<button class="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+<div id="inside"></div>
+</dialog>
+</body></html>

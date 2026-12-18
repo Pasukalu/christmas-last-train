@@ -1,798 +1,455 @@
 (() => {
-  'use strict';
+'use strict';
+const $ = s=>document.querySelector(s), all = s=>[...document.querySelectorAll(s)];
+const icon = name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+const pad = n=>String(n).padStart(2,'0');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const mast=$('#mast'), music=$('#ostAudio'), toggle=$('#sound'), nav=all('#nav a,.passLink');
+function menu(open){
+  mast.classList.toggle('expanded',open);
+  $('#burger').setAttribute('aria-expanded',open);
+  $('#burger').setAttribute('aria-label',open?'收起导航':'展开导航');
+}
+$('#burger').onclick=()=>menu(!mast.classList.contains('expanded'));
+document.addEventListener('click',e=>{if(!e.target.closest('#burger')) menu(false)});
+function scrollState(){
+  mast.classList.toggle('solid',scrollY>36);
+  $('#lineProgress').style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
+  const active=nav.filter(a=>$(a.hash).getBoundingClientRect().top<=innerHeight*.48).pop() || nav[0];
+  for(const a of nav){
+    if(a===active)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll',scrollState,{passive:true});addEventListener('resize',scrollState);scrollState();
+toggle.onclick=()=>window.toggleOST();
+function playback(){
+  toggle.classList.toggle('on',!music.paused);
+  toggle.title=music.paused?'播放原声':'暂停原声';
+  toggle.setAttribute('aria-label',toggle.title);
+}
+music.addEventListener('play',playback);music.addEventListener('pause',playback);
 
-  /* ============================================================
-     1. DATA CATALOGS
-     ============================================================ */
-  const VIDEOS = {
-    gameplay: {
-      src: './assets/video/pv-gameplay.mp4',
-      poster: './assets/img/kv-hero.webp',
-      tag: 'MR REALTIME CAPTURE · 90 SECONDS',
-      title: '《开进房间的音乐盒》MR 实机演示',
-      desc: '戴上 PICO，真实房间不会消失，而是在漫天飞雪中化作一座可以走进去的圣诞夜音乐盒。本片融合概念镜头与 PICO Spatial 实机录屏，配乐与空间音效均来自项目原声。',
-      highlights: [
-        '左墙无遮挡景深雪景窗，支持自由拖动、旋转与召回',
-        '极光与满月下轰鸣驶过的 6 米物理轨道星桥列车',
-        '四件旧物唤醒钢琴 / 弦乐 / 钟琴 / 八音盒分轨四重奏',
-        '通关后把木轨拖上现实桌面，迎接挥手的杜松与全程金票'
-      ],
-      quote: '「那晚我们坐齐了，今天也给你留了座。」'
-    },
-    concept: {
-      src: './assets/video/pv-concept.mp4',
-      poster: './assets/img/cover-square.webp',
-      tag: 'OFFICIAL CONCEPT PV · 27 SECONDS',
-      title: '《留一盏灯》官方概念预告 PV',
-      desc: '当平安夜的钟声指向 23:45，狐狸车长「杜松」提着黄铜马灯在风雪中向你招手。1225 号列车穿过极光与雪夜驶入房间，带你重返跨越 28 年的三段圣诞夜回忆。',
-      highlights: [
-        '1998 留灯巷、2008 风铃桥、2026 北星台与第零站全篇意象',
-        '手绘童话绘本光影与真实房间空间计算的温暖融合',
-        '由项目原创主题曲《The Last Christmas Train》全程配乐',
-        '送给每一个在冬天想家、期待窗边暖灯的人'
-      ],
-      quote: '「愿每一盏平安夜亮着的窗灯，都能等到归家的人。」'
-    },
-    short: {
-      src: './assets/video/pv-short.mp4',
-      poster: './assets/img/feat-01-snow-window.webp',
-      tag: 'HIGHLIGHT REEL · 32 SECONDS',
-      title: '《1225 号启程》30 秒速览短片',
-      desc: '快速一览《圣诞末班车》的核心 MR 场景与空间解谜体验——无需扫描房间，在书桌或床边坐着即可启程。',
-      highlights: [
-        '30 秒快速浏览检票登车、窗景奇观与车厢互动',
-        '轻量高码率封装，移动端 4G/5G 网络即点即播',
-        '支持在应用内直接通过「快速体验」3 分钟畅玩高潮'
-      ],
-      quote: '「今年平安夜，1225 号列车为你留了座。」'
+// Draw only light and airborne particles. All positions are in the original
+// 1774 x 887 station art, including the mobile object-fit crop.
+(() => {
+  const home=$('#home'),art=$('.vista img'),lantern=$('.lamplight');
+  const canvas=$('#flurry'),ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const control=document.createElement('button');
+  control.id='atmosphere';
+  control.type='button';
+  control.setAttribute('aria-controls','flurry');
+  $('.platform').append(control);
+  let enabled=!quiet.matches,visible=false,raf=0,last=0,t=0,hover=0,lit=false;
+  let w,h,scale,left,top,sx,sy,flakes;
+  try{if(localStorage.getItem('nw1225.motion')==='off')enabled=false}catch{}
+  const {sin,cos,PI,random}=Math;
+  function sprite(size,draw){
+    const el=document.createElement('canvas');
+    el.width=el.height=size;
+    draw(el.getContext('2d'),size);
+    return el;
+  }
+  function disc(c,x,y,r,colors){
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    colors.forEach(([k,col])=>g.addColorStop(k,col));
+    c.fillStyle=g;
+    c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  const glow=sprite(192,c=>disc(c,96,96,96,[[0,'#ffeba7'],[.2,'#ffc95b98'],[.55,'#ff8f2734'],[1,'#ff841300']]));
+  const soft=sprite(64,c=>disc(c,32,32,32,[[0,'#fff'],[.3,'#e0f5ffcf'],[.6,'#ceeeff7a'],[1,'#adcfff00']]));
+  const sharp=sprite(24,c=>disc(c,12,12,12,[[0,'#fff'],[.45,'#fffcf3'],[.8,'#d6f2ff77'],[1,'#fff0']]));
+  const glint=sprite(64,c=>{
+    c.translate(32,32);c.fillStyle='#fff9e0';
+    for(let i=0;i<4;i++){
+      c.rotate(PI/2);c.beginPath();c.moveTo(0,31);c.lineTo(-2,0);c.lineTo(2,0);c.fill();
     }
+  });
+  // Bake three billows once instead of allocating gradients per frame.
+  const steam=Array.from({length:3},()=>sprite(128,c=>{
+    for(let i=0;i<25;i++){
+      const a=random()*2*PI,r=random()*30;
+      disc(c,64+cos(a)*r,64+sin(a)*r,18+random()*16,[[0,'#fff9ec99'],[.5,'#e1edff54'],[1,'#b7dfff00']]);
+    }
+  }));
+  const curtain=sprite(128,c=>{
+    const g=c.createLinearGradient(0,0,0,128);
+    g.addColorStop(0,'#1069ff00');g.addColorStop(.5,'#13bcff40');
+    g.addColorStop(.87,'#13ffddcc');g.addColorStop(1,'#16f4d100');
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+  });
+  const stars=[[428,123],[802,38],[921,203],[991,294],[1288,39],[173,109],[665,293],[1301,80],[163,286],[1207,113],[1074,746],[1514,173],[1613,61],[590,661]];
+  function image(stamp,x,y,r,opacity){
+    ctx.globalAlpha=opacity;
+    ctx.drawImage(stamp,x-r,y-r,r*2,r*2);
+  }
+  function resize(){
+    const rect=home.getBoundingClientRect(),box=art.getBoundingClientRect();
+    w=rect.width;h=rect.height;
+    if(!w||!h)return;
+    scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2100000/(w*h)));
+    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+    const css=getComputedStyle(art);
+    const [ax,ay]=css.objectPosition.split(' ').map(v=>parseFloat(v)/100);
+    sx=box.width/1774;sy=box.height/887;
+    if(css.objectFit==='cover')sx=sy=Math.max(sx,sy);
+    left=box.left-rect.left+(box.width-1774*sx)*ax;
+    top=box.top-rect.top+(box.height-887*sy)*ay;
+    flakes=Array.from({length:Math.min(240,Math.round(w*h/5200)+35)},(_,i)=>{
+      const near=i%13===0,depth=near?1.4+random()*.7:.2+random()*.8;
+      return {x:random()*w,y:random()*h,r:near?depth*4:depth*2.3+1,depth,near,phase:random()*6.28};
+    });
+  }
+  function sky(){
+    // Vertical rays follow the two folds of the aurora. Their height, lower
+    // edge, and intensity drift independently as the curtain passes.
+    for(let k=0;k<2;k++){
+      for(let i=0;i<128;i++){
+        const u=i/128,x=565+u*416+95*k;
+        const wave=sin(u*9-1.1*t+k)+.35*sin(u*25+t);
+        const y=306-223*u+wave*14-58*k+30*sin(5*u+k+t*.5);
+        const height=135+44*cos(u*17-t*.9);
+        ctx.globalAlpha=sin(PI*u)*(.18+.12*cos(u*13-1.75*t)+.05*sin(3*i+t));
+        ctx.drawImage(curtain,x,y-height,3.7,height);
+      }
+    }
+    for(const [x,y] of stars){
+      const flash=(.5+.5*cos(x*1.4+t*(1.55+y%5*.35)))**5;
+      if(flash>.015)image(glint,x,y,6+flash*15,flash*.94);
+    }
+  }
+  function engine(){
+    // Warm light at the base cools to a soft blue plume as each puff rises.
+    ctx.globalCompositeOperation='source-over';
+    for(let i=0;i<26;i++){
+      const u=(i/26+t*.30)%1,angle=7*u+i*3.9;
+      const x=772+144*u*u+18*u*sin(angle)+15*u*sin(2*t+u);
+      const y=519-159*u+u*15*cos(angle);
+      image(steam[i%3],x,y,11+65*u,sin(PI*u)**.85*(.17+.11*sin(i*3.8)));
+    }
+    ctx.globalCompositeOperation='lighter';
+    image(glow,777,510,31,.16+.09*sin(t*4));
+    image(glow,801,603,100,.26+.14*cos(t*1.8));
+    image(glint,801,603,24,.55+.32*cos(t*1.8));
+  }
+  function lamps(){
+    const flame=.62+.17*sin(2.4*t)+.09*sin(6*t)+.045*cos(12*t);
+    image(glow,1520,172,68,flame*.57);
+    image(glow,980,511,147+hover*45,flame*.74+hover*.23);
+    image(glow,996,806,128,flame*.24);
+    for(let i=0;i<40;i++){
+      const u=(i/40+t*(.21+.017*(i%6)))%1;
+      const x=980+sin(i*7.6)*(65+80*u)+u*27*sin(t+i*3);
+      const y=584-u*247+20*sin(6*i);
+      const life=sin(PI*u)**1.25;
+      image(glow,x,y,5+hover*4,life*.73);
+      image(sharp,x,y,1.5+hover,life*.85);
+    }
+  }
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(now-last<28||!w||!h)return;
+    const dt=Math.min(.064,(now-last)*.001);
+    last=now;t+=dt;hover+=((lit?1:0)-hover)*dt*5;
+    ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w+1,h+1);
+    ctx.save();
+    ctx.translate(left,top);ctx.scale(sx,sy);
+    ctx.globalCompositeOperation='lighter';
+    sky();
+    if(left+739*sx<w&&left+970*sx>0)engine();
+    lamps();
+    ctx.restore();
+    for(const f of flakes){
+      f.x+=dt*(20+18*sin(t*.72+f.phase)+8*cos(t*.5))*f.depth;
+      f.y+=dt*(49+10*sin(t+f.phase))*f.depth;
+      if(f.y>h+f.r){f.y=-f.r;f.x=random()*w}
+      if(f.x>w+f.r)f.x=-f.r;
+      image(f.near?soft:sharp,f.x,f.y,f.r,(f.near?.31:.68)*(.75+.24*cos(t*1.7+f.phase)));
+    }
+  }
+  function sync(){
+    const run=enabled&&visible&&!document.hidden&&!$('#popup').open;
+    home.classList.toggle('ambient-on',enabled);
+    home.classList.toggle('ambient-idle',!run);
+    const label=enabled?'暂停首屏动效':'开启首屏动效';
+    control.title=label;control.setAttribute('aria-label',label);
+    control.innerHTML=enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>':icon('play');
+    cancelAnimationFrame(raf);
+    if(run){last=performance.now();raf=requestAnimationFrame(frame)}
+  }
+  control.onclick=()=>{
+    enabled=!enabled;
+    try{localStorage.setItem('nw1225.motion',enabled?'on':'off')}catch{}
+    sync();
   };
+  lantern.addEventListener('pointerenter',()=>{lit=true});
+  lantern.addEventListener('pointerleave',()=>{lit=false});
+  quiet.addEventListener('change',()=>{enabled=!quiet.matches;sync()});
+  document.addEventListener('visibilitychange',sync);
+  new MutationObserver(sync).observe($('#popup'),{attributes:true,attributeFilter:['open']});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(home);
+  const sizeObserver=new ResizeObserver(resize);
+  sizeObserver.observe(home);sizeObserver.observe(art);
+  $('.vista').addEventListener('animationend',resize);
+  resize();sync();
+})();
 
-  const ERAS = {
-    '1998': {
-      img: './assets/img/world-chapters.webp',
-      badge: 'CHAPTER 01 · 1998 · 留灯巷',
-      title: '七岁的小满，为晚归的爸爸留了一盏灯',
-      desc: '暴雪平安夜，爸爸说会搭末班车回来。列车晚点，父女错过；七岁的小满在结霜的木窗上画下星星，点亮巷口暖灯。你将通过窗灯暗号、结霜画星与信件投递，重拾那夜的微光。',
-      tags: ['窗灯暗号解谜', '结霜窗连星手绘', '配乐：03 Leave a Light']
-    },
-    '2008': {
-      img: './assets/img/feat-02-time-rewind.webp',
-      badge: 'CHAPTER 02 · 2008 · 风铃桥',
-      title: '记住「低 · 高 · 中」，那是爸爸回家的暗号',
-      desc: '十七岁那年平安夜，雪落满风铃桥。三只黄铜风铃随寒风轻响，手电光束划破夜雾。拨动车厢黄铜钟，可在 1998、2008、2026 与第零站间瞬时回溯，并循着知更鸟叮咛寻回遗失的第四封信。',
-      tags: ['风铃记忆暗号', '手电光束节奏', '黄铜钟时间回溯', '配乐：04 Knock Three Times']
-    },
-    '2026': {
-      img: './assets/img/feat-04-quartet-vinyl.webp',
-      badge: 'CHAPTER 03 · 2026 · 北星台',
-      title: '三十五岁的小满，亲手接过星盘与车长帽',
-      desc: '二十八年后的平安夜，小满带着三张车票踏上北星台。转动三环黄铜星盘、拉响鸣笛，驾着 1225 号列车穿过极光石桥，驶向地图上并不存在的终点站。',
-      tags: ['三环星盘矩阵联动', '信号鸣笛与邮格分拣', '配乐：05 North Star']
-    },
-    zero: {
-      img: './assets/img/feat-06-ending-ticket.webp',
-      badge: 'CHAPTER 04 · 不存在的第零站',
-      title: '把散落的一夜，亲手摆回真实房间的餐桌',
-      desc: '四件褪色的旧物（小屋、全家福、旧车票、布狐狸）散落在真实房间。每归位转正一件，钢琴、弦乐、钟琴、八音盒便叠加响起；对照双窗口「旅行手账」与「车载黑胶」破解三声暗号，推开那扇温着热汤的家门。',
-      tags: ['四轨分轨四重奏', '双系统窗口解谜', '隐藏结局「今年一起回家」', '手写定制纪念票']
-    },
-    v42: {
-      img: './assets/img/feat-03-return-train.webp',
-      badge: 'VERSION 4.2.0 · 晚安，旅人',
-      title: '水晶球微缩世界 × 通关后「陪伴旅程」',
-      desc: '4.2.0 全新加入可双击拉近细赏的水晶球微缩铁路、杜松头/双耳/尾巴独立交互与终章摘帽挥别演出；通关后可随时开启 10/20 分钟或不限时「陪伴旅程」，在雪村、星光冰湖、极光山谷间静享音乐，更有 12 月 25 日圣诞专属礼物。',
-      tags: ['水晶球微缩铁路', '杜松头耳尾交互', '星光冰湖陪伴旅程', '12月25日圣诞礼物']
-    }
-  };
+const pop=$('#popup'),inside=$('#inside');
+let resume=false,cleanup=()=>{},slide=null;
+function modal(html,type=''){
+  cleanup();cleanup=()=>{};slide=null;
+  inside.className=type;inside.innerHTML=html;
+  if(!pop.open)pop.showModal();
+  inside.scrollTop=0;
+}
+function suspend(){
+  if(!music.paused){resume=true;music.pause()}
+}
+pop.addEventListener('close',()=>{
+  cleanup();cleanup=()=>{};slide=null;
+  const player=inside.querySelector('video');
+  if(player){player.pause();player.removeAttribute('src');player.load()}
+  inside.replaceChildren();
+  if(resume){music.play().catch(()=>{});resume=false}
+});
+$('.dismiss').onclick=()=>pop.close();
+pop.onclick=e=>{if(e.target===pop||e.target.closest('[data-dismiss]'))pop.close()};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')menu(false);
+  if(pop.open && slide && (e.key==='ArrowLeft'||e.key==='ArrowRight'))slide(e.key==='ArrowLeft'?-1:1);
+});
+function note(en,title,body){
+  modal('<div class="note"><div class="overline">'+en+'</div><h2 id="modalTitle">'+title+'</h2>'+body+'</div>');
+}
+function letter(){
+  note('NORTH WINDOW MAIL　/　1225','给靠窗的旅人',
+  '<p>见信好，我是今晚的列车长杜松。</p><p>小满七岁那年，在窗上画了一颗星星。她说，雪下得再大，爸爸也认得回家的路。</p><p>我有几封迟到的信，想请你陪我送一趟。别担心，靠窗的座位一直给你留着。</p><p style="text-align:right">平安夜，23:45　 ·　 杜松</p><a class="foil" data-dismiss href="#route">跟杜松上车 '+icon('arr')+'</a>');
+}
+$('.lamplight').onclick=$('#mailOpen').onclick=letter;
+$('#guide').onclick=()=>note('PICO　 /　 SPATIAL XR','在你的房间里启程',
+ '<p><strong>01　坐下来，戴上 PICO 头显</strong><br>支持坐姿和舒适模式。无需扫描房间，找到左侧的雪景窗，看看窗外的星桥。</p><p><strong>02　选一张车票</strong><br>想先试一试，可以选 3 分钟快速体验或三站速览。完整旅程共有三章 24 关。</p><p><strong>03　留在车上看雪</strong><br>通关后，在「晚安，旅人」里选择 10 分钟、20 分钟或不限时的陪伴旅程。</p><button data-dismiss class="outlineLink">知道了</button>');
+const films={
+  concept:['留一盏灯','概念 PV','00:27'],
+  mr:['开进房间的音乐盒','MR 实机演示','01:30']
+};
+for(const btn of all('[data-film]'))btn.onclick=()=>{
+  const key=btn.dataset.film,[name,type,length]=films[key],src='assets/films/'+key;
+  suspend();
+  modal('<h2 id="modalTitle">《'+name+'》</h2><video controls playsinline autoplay poster="'+src+'.webp" src="'+src+'.mp4" aria-label="'+name+'"></video><div class="filmLabel">圣诞末班车　·　'+type+'　 /　'+length+'</div>');
+  inside.querySelector('video').play().catch(()=>{});
+};
 
-  const GALLERY_ITEMS = [
-    { src: './assets/img/kv-hero.webp', cat: 'poster', catLabel: '主视觉 KV', title: '01 · 主视觉横版 KV（v4.2.0）', desc: '暖灯车厢、提灯杜松、月夜雪村与 1225 号列车启程画面' },
-    { src: './assets/img/cover-square.webp', cat: 'poster', catLabel: '绘本封面', title: '11 · 拱形木窗绘本主封面', desc: '极光满月、星桥列车与提灯狐狸车长杜松定制插画' },
-    { src: './assets/img/poster-vertical.webp', cat: 'poster', catLabel: '竖版海报', title: '02 · MR 真实房间主海报', desc: '黄铜钟、左墙雪景窗、第四封信、杜松与双路演入口实机全景' },
-    { src: './assets/img/feat-01-snow-window.webp', cat: 'feature', catLabel: '亮点 01 · 虚实奇观', title: '03 · 左墙景深雪景窗 × 6 米星桥列车', desc: '真实卧室自由摆放的飘雪木窗，与窗外极光下轰鸣驶过的三维列车' },
-    { src: './assets/img/feat-02-time-rewind.webp', cat: 'feature', catLabel: '亮点 02 · 时光回溯', title: '04 · 黄铜钟时间回溯 × 遗失的第四封信', desc: '拖动黄铜钟穿梭四个年份，循着知更鸟寻回火漆信封与回忆暗房' },
-    { src: './assets/img/feat-03-return-train.webp', cat: 'feature', catLabel: '亮点 03 · 返程典藏', title: '05 · MR 桌面回程小火车 × 全程金票', desc: '把木轨拖上现实桌面迎接杜松亲笔回信，集齐三封解锁烫金典藏票' },
-    { src: './assets/img/feat-04-quartet-vinyl.webp', cat: 'feature', catLabel: '亮点 04 · 空间音乐', title: '06 · 第零站分轨四重奏 × 双窗口黑胶', desc: '四件旧物层层唤醒四重奏，对照音柱波形选出爸爸的平安夜唱片' },
-    { src: './assets/img/feat-05-entrances.webp', cat: 'feature', catLabel: '亮点 05 · 零门槛', title: '07 · 三种启程方式 × 坐姿小空间友好', desc: '3 分钟快速体验、三站速览与 24 关完整主线，免房间扫描坐着畅玩' },
-    { src: './assets/img/feat-06-ending-ticket.webp', cat: 'feature', catLabel: '亮点 06 · 情感收官', title: '08 · 隐藏结局「今年一起回家」× 纪念票', desc: '玄关两双拖鞋与热汤原画、手写署名编号纪念票与跨年时间胶囊' },
-    { src: './assets/img/feat-capsule.webp', cat: 'feature', catLabel: '特性详解', title: '黄铜钟时间回溯 × 圣诞时间胶囊', desc: '封存今年平安夜的心愿寄语，次年 12 月 25 日由杜松亲手递交拆封' },
-    { src: './assets/img/char-overview.webp', cat: 'character', catLabel: '角色图鉴', title: '09 · 杜松与跨越 28 年的四时光影', desc: '狐狸车长杜松、1998/2008/2026 小满与父亲守灯人五人设定集' },
-    { src: './assets/img/char-juniper.webp', cat: 'character', catLabel: '角色档案 01', title: '绒布狐狸列车长 · 杜松 Juniper', desc: '无文字三维方位引导、时间胶囊守信人与 1998 平安夜合影见证者' },
-    { src: './assets/img/char-family.webp', cat: 'character', catLabel: '角色档案 02', title: '小满与爸爸 · 跨越二十八年的守候', desc: '从七岁窗边留灯的女孩，到三十五岁把灯送回家的 1225 次新任司机' },
-    { src: './assets/img/world-chapters.webp', cat: 'character', catLabel: '世界观', title: '一趟开回 1998 平安夜的列车', desc: '留灯巷、风铃桥、北星台与隐藏终章「开门的人」完整路线图' },
-    { src: './assets/img/tech-spec.webp', cat: 'poster', catLabel: '技术规格', title: '10 · PICO 真机实测 90 FPS 与原生规格', desc: '零第三方游戏引擎，Kotlin + Compose + ECS 原生架构与性能实测' }
-  ];
-
-  const CHAR_VIEWS = {
-    overview: { src: './assets/img/char-overview.webp', title: '杜松与跨越 28 年的四时光影', desc: '全员五人角色设定档案' },
-    juniper: { src: './assets/img/char-juniper.webp', title: '角色档案 01 · 绒布狐狸列车长杜松', desc: '1225 次北窗邮车迎宾车长与时间胶囊守信人' },
-    family: { src: './assets/img/char-family.webp', title: '角色档案 02 · 小满与爸爸', desc: '七岁留灯、十七岁听铃、三十五岁接过星盘重逢' }
-  };
-
-  const PET_REPLIES = {
-    head: {
-      text: '「车厢里有点冷的话，可以先看看窗外的极光——需要线索提示时轻触我的头顶就好。」',
-      meta: '动作反馈：杜松轻点列车长帽、歪头眨眼，并给出当前关卡的温和提示。'
-    },
-    earL: {
-      text: '「左耳轻轻抖了一下——嗯？你也听见远处风铃桥的雪声了吗？」',
-      meta: '动作反馈：左耳灵动弹动并伴随轻脆铜铃音效（尊重柔光舒适模式）。'
-    },
-    earR: {
-      text: '「右边耳朵最怕痒啦……不过如果是旅人你的话，多摸两下也没关系。」',
-      meta: '动作反馈：右耳侧倾晃动，眼神温柔回望玩家方位。'
-    },
-    tail: {
-      text: '「蓬松尾巴摇起来的时候，就说明列车快要开进极光山谷和星光冰湖咯！」',
-      meta: '动作反馈：毛绒狐狸尾欢快摆动，陪伴旅程中还会打瞌睡、伸懒腰与眺望窗外。'
-    },
-    xmas: {
-      text: '「今年没有需要你送的信。这一封，是寄给你的。辛苦了一整年，今晚就好好休息吧。圣诞快乐。——杜松」',
-      meta: 'v4.2.0 彩蛋：设备本地日期为 12 月 25 日时触发戴圣诞帽的杜松与专属礼物盒，拆封后永久收进手账重读。'
-    }
-  };
-
-  const TRACKS = [
-    { num: '01', title: 'The Last Christmas Train', cn: '圣诞末班车（主题曲）', desc: '标题画面、主菜单及贯穿全篇的主题旋律 · 低·高·中暗号曲', src: './assets/audio/01-christmas-last-train.mp3', cover: './assets/img/album-01.webp' },
-    { num: '02', title: 'Midnight Mail', cn: '午夜北窗邮车', desc: '列车车厢探索主配乐，自然无缝循环', src: './assets/audio/02-midnight-mail.mp3', cover: './assets/img/cover-square.webp' },
-    { num: '03', title: 'Leave a Light', cn: '留灯巷 · 1998', desc: '第一章 1998 年留灯巷暖灯雪夜配乐', src: './assets/audio/03-leave-a-light.mp3', cover: './assets/img/album-03.webp' },
-    { num: '04', title: 'Knock Three Times', cn: '三声敲门暗号 · 2008', desc: '第二章 2008 年风铃桥与三声敲门暗号', src: './assets/audio/04-knock-three-times.mp3', cover: './assets/img/album-default.webp' },
-    { num: '05', title: 'North Star', cn: '北星台 · 2026', desc: '第三章 2026 年北星台极光星盘配乐', src: './assets/audio/05-north-star.mp3', cover: './assets/img/album-05.webp' },
-    { num: '06', title: '12:00 AM', cn: '午夜零点 · 极光穿越', desc: '午夜列车、星桥极光穿越及全篇高潮演出', src: './assets/audio/06-12-00-am.mp3', cover: './assets/img/album-01.webp' },
-    { num: '07', title: 'The Last Letter', cn: '最后一封信', desc: '结局 A「寄往从前的我」温情尾声', src: './assets/audio/07-the-last-letter.mp3', cover: './assets/img/album-03.webp' },
-    { num: '08', title: 'Stay Until Snowfall', cn: '静静看雪 · 陪伴旅程', desc: '结局 B「留在车上看雪」与通关后陪伴旅程配乐', src: './assets/audio/08-stay-until-snowfall.mp3', cover: './assets/img/album-05.webp' },
-    { num: '09', title: 'Railway Ambience', cn: '雪夜铁轨空间环境音', desc: '全程独立的列车行进、雪风与壁炉空间声床', src: './assets/audio/09-railway-ambience.mp3', cover: './assets/img/album-default.webp' },
-    { num: '10', title: 'Christmas Bell Motif', cn: '圣诞风铃五音主题', desc: '贯穿谜题、剧情过渡与最终重逢呼应的五音主旋律', src: './assets/audio/10-christmas-bell-motif.mp3', cover: './assets/img/cover-square.webp' }
-  ];
-
-  const TICKET_PLATES = {
-    reunion: { src: './assets/img/ticket-reunion.jpg', defaultWish: '迟到了二十八年，终于到家了。' },
-    goldpass: { src: './assets/img/ticket-goldpass.jpg', defaultWish: '三封回信，一盏为你留的灯。' },
-    pastpass: { src: './assets/img/ticket-pastpass.jpg', defaultWish: '小满，窗边那盏灯，爸爸看见了。' },
-    futurepass: { src: './assets/img/ticket-futurepass.jpg', defaultWish: '下一站，换我去站台接你。' }
-  };
-
-  /* ============================================================
-     2. SNOWFALL & GOLDEN EMBERS CANVAS
-     ============================================================ */
-  function initSnow() {
-    const canvas = document.getElementById('snow-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
-    let w = 0, h = 0, flakes = [];
-    let snowEnabled = true;
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      const count = Math.min(72, Math.max(28, Math.floor(w / 22)));
-      flakes = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1.1 + Math.random() * 2.4,
-        vy: 0.35 + Math.random() * 0.75,
-        vx: -0.25 + Math.random() * 0.5,
-        a: 0.25 + Math.random() * 0.55,
-        gold: i % 7 === 0,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    function tick() {
-      if (snowEnabled && !document.hidden) {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.phase += 0.012;
-          f.x += f.vx + Math.sin(f.phase) * 0.28;
-          f.y += f.vy;
-          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
-          if (f.x < -8) f.x = w + 8;
-          if (f.x > w + 8) f.x = -8;
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = f.gold
-            ? `rgba(255, 226, 156, ${f.a})`
-            : `rgba(235, 244, 255, ${f.a * 0.85})`;
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-
-    const toggleBtn = document.getElementById('snow-toggle-btn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        snowEnabled = !snowEnabled;
-        document.body.classList.toggle('snow-off', !snowEnabled);
-        toggleBtn.textContent = snowEnabled ? '❄ 飘雪' : '❄ 已关';
-      });
-    }
+// The four short web interactions mirror objects in the game.
+const stops=[
+  ['留灯巷','Lantern Lane',2,'七岁的小满趴在窗前。爸爸的末班车晚点了，她想把整条巷子都点亮，好让他一眼认出家。','点亮窗灯','爸爸，我给你留了灯。'],
+  ['风铃桥','Chime Bridge',4,'十年后，桥上的风铃又响了。低、高、中。小满听得出来，那是爸爸回家时敲门的声音。','敲响风铃','隔着风雪，我也认得你的声音。'],
+  ['北星台','North Star',6,'二十八年过去，小满终于戴上了车长帽。转动星盘，让北极星带着 1225 号列车驶过最后一座桥。','校准星盘','这一次，换我来接你。'],
+  ['第零站','Station Zero',7,'时刻表上没有这一站。把旧车票、布狐狸、小屋和全家福摆回餐桌，听四段旋律在房间里重逢。','打开回信','迟到了二十八年，终于到家了。']
+];
+let station=0;
+const solved=new Set();
+try{for(const k of JSON.parse(localStorage.getItem('nw1225.stamps')||'[]'))if([0,1,2,3].includes(k))solved.add(k)}catch{}
+function updateRail(){
+ all('[data-stop]').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',i===station);
+   b.classList.toggle('solved',solved.has(i));
+ });
+ $('#puzzle').innerHTML=icon(solved.has(station)?'stamp':'star')+stops[station][4]+(solved.has(station)?' · 已盖章':'');
+}
+function stationAt(i){
+  station=i;
+  const [name,en,id,text]=stops[i];
+  const box=$('#memoryText');
+  box.innerHTML='<h2>'+name+'<small>'+en+'</small></h2><p>'+text+'</p>';
+  const photo=$('.storyscape img');
+  photo.src='assets/art/a'+id+'.webp';
+  if(!quiet.matches){
+    photo.animate([{opacity:.4,transform:'scale(1.045)'},{opacity:1,transform:'scale(1)'}],{duration:1000,easing:'ease-out'});
+    box.animate([{opacity:0,transform:'translateX(-20px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
   }
+  updateRail();
+}
+all('[data-stop]').forEach((b,i)=>b.onclick=()=>stationAt(i));stationAt(0);
+let soundCtx;
+function ring(i){
+ try{
+  soundCtx??=new AudioContext();soundCtx.resume();
+  const t=soundCtx.currentTime;
+  [1,2.01,3.02].forEach((f,k)=>{
+    const osc=soundCtx.createOscillator(),gain=soundCtx.createGain();
+    osc.frequency.value=[392,493.88,587.33,784][i]*f;
+    gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.115/(k+1),t+.015);gain.gain.exponentialRampToValueAtTime(.0001,t+1.65/(k+1));
+    osc.connect(gain);gain.connect(soundCtx.destination);osc.start();osc.stop(t+1.7);
+  });
+ }catch{}
+}
+function collect(){
+ const s=stops[station];solved.add(station);updateRail();
+ try{localStorage.setItem('nw1225.stamps',JSON.stringify([...solved]))}catch{}
+ const end=station===3;
+ note('NORTH WINDOW　 /　 '+solved.size+' OF 4',end?'杜松的回信':s[0]+' · 已盖章',
+ '<img class="seal" src="assets/art/a'+(13+station)+'.webp" alt="车站邮戳"><p style="text-align:center">'+(end?'迟到了二十八年，终于到家了。<br>汤还热着，今天也给你留了座。<br>—— 杜松':s[5])+'</p>'+
+ (end?'':'<button class="foil" id="nextStop">下一站　'+stops[station+1][0]+icon('arr')+'</button>')+
+ '<a class="outlineLink" data-dismiss href="#ticket" id="useWish">把这句话印上车票 '+icon('stamp')+'</a>');
+ if(!end)$('#nextStop').onclick=()=>{pop.close();stationAt(station+1)};
+ $('#useWish').onclick=()=>{wish.value=s[5];wish.dataset.personal='yes';draw()};
+}
+$('#puzzle').onclick=()=>{
+ if(station===3)return collect();
+ const tips=['从左到右，依次点亮三扇窗。','按「低 · 高 · 中」敲出爸爸的暗号。','轻点星盘，转动金色指针，让它指向正北。'];
+ const title=stops[station][4];
+ note('POSTMARK　 /　 0'+(station+1),title,'<p style="text-align:center">'+tips[station]+'</p><div id="mini"></div><div id="answer" aria-live="polite"></div>');
+ const game=$('#mini'),answer=$('#answer');
+ let count=0,timer,done=false;
+ cleanup=()=>clearTimeout(timer);
+ function win(){done=true;answer.textContent='邮戳已收集';timer=setTimeout(collect,620)}
+ if(station===2){
+   game.innerHTML='<div class="dial"><b>N</b><div class="pointer" style="transform:rotate(135deg)"></div><button aria-label="顺时针转动 45 度"></button></div>';
+   $('.dial button').onclick=()=>{
+    if(done)return;
+    const deg=135+45*(++count);$('.pointer').style.transform='rotate('+deg+'deg)';ring(count%4);
+    if(deg===360)win();
+   };return;
+ }
+ const bell=station===1,order=bell?[0,2,1]:[0,1,2];
+ if(!bell)game.classList.add('windowGame');
+ const keys=(bell?['低','中','高']:['一','二','三']).map((key,i)=>{
+   const b=document.createElement('button');b.textContent=key;
+   if(!bell)b.style.left=[16,38,60][i]+'%';
+   b.onclick=()=>{
+     if(done)return;
+     ring(i);
+     if(i===order[count]){
+      b.classList.add('flash');count++;answer.textContent=count+' / 3';
+      if(count===3)win();
+     }else{
+      answer.textContent='再试一次';count=0;keys.forEach(k=>k.classList.remove('flash'));
+     }
+   };
+   game.append(b);return b;
+ });
+};
 
-  /* ============================================================
-     3. NAVBAR & MOBILE MENU
-     ============================================================ */
-  function initNavbar() {
-    const navbar = document.getElementById('navbar');
-    const toggle = document.getElementById('nav-toggle');
-    const links = document.getElementById('nav-links');
 
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 30);
-    }, { passive: true });
+// A single selector drives both the postcard fan and its full-size viewer.
+const groups=[
+  [['assets/art/station.webp','平安夜 · 末班车'],...['请上车，旅人','三扇窗','窗上的星星','风铃桥','手电筒的暗号','寻找北方','零点的星桥','第六个音符','站台的约定','未来的光','今年一起回家','纸飞机','三盏灯'].map((n,i)=>['assets/art/a'+i+'.webp',n])],
+  ['狐狸车长','极光下的列车','窗上有一颗星','风铃桥的暗号','午夜的星桥','请上车，旅人','房间里的车站','第零站的回信','还热着的栗子','晚安，旅人','等你上车','下一站，是谁在等你？'].map((n,i)=>['assets/img/night'+pad(i+1)+'.webp',n]),
+  Object.entries({'feat-01-snow-window':'虚实雪景与窗外奇观','feat-02-time-rewind':'时间回溯与第四封信','feat-03-return-train':'桌面回程与全程金票','feat-04-quartet-vinyl':'第零站与黑胶','feat-05-entrances':'三种启程方式','feat-06-ending-ticket':'手写寄语与隐藏结局','feat-capsule':'黄铜钟与时间胶囊','char-overview':'四时光影','char-juniper':'狐狸车长杜松','char-family':'小满与爸爸','world-chapters':'三章旅程','kv-hero':'雪夜车厢','poster-vertical':'房间里的音乐盒','cover-square':'星桥列车'}).map(([n,t])=>['assets/img/'+n+'.webp',t])
+];
+const prints=$('.prints');
+let category=0,index=0;
+function gallery(delta=0){
+ const items=groups[category],len=items.length;
+ index=(index+delta+len)%len;
+ const [src,title]=items[index];
+ const buttons=[-1,1,0].map(dir=>{
+   const [path,name]=items[(index+dir+len)%len];
+   const b=document.createElement('button');
+   b.className=dir<0?'before':dir>0?'after':'current';
+   b.innerHTML='<img loading="lazy" draggable="false" alt="'+name+'" src="'+path+'">';
+   b.setAttribute('aria-label',(dir?'切换至':'放大查看')+name);
+   b.onclick=()=>dir?gallery(dir):viewArt();return b;
+ });
+ prints.replaceChildren(...buttons);
+ if(delta&&!quiet.matches)prints.querySelector('.current').animate([{opacity:.6,transform:'translateX('+(-50+delta*14)+'%)'},{opacity:1,transform:'translateX(-50%)'}],{duration:390,easing:'ease-out'});
+ $('.cap').innerHTML='<span>'+pad(index+1)+'　/　'+pad(len)+'</span>'+title;
+ all('[data-category]').forEach((b,i)=>b.setAttribute('aria-pressed',i===category));
+}
+function viewArt(){
+ const [src,title]=groups[category][index];
+ modal('<h2 id="modalTitle">'+title+'</h2><img class="expanded-img" src="'+src+'" alt="'+title+'"><a class="save" href="'+src+'" download="'+title+'.webp">保存原图 ↓</a><button class="turn prev" aria-label="上一张">'+icon('arr')+'</button><button class="turn next" aria-label="下一张">'+icon('arr')+'</button>','imageView');
+ slide=d=>{gallery(d);viewArt()};
+ $('#inside .prev').onclick=()=>slide(-1);$('#inside .next').onclick=()=>slide(1);
+}
+$('.carousel .prev').onclick=()=>gallery(-1);$('.carousel .next').onclick=()=>gallery(1);
+all('[data-category]').forEach((b,i)=>b.onclick=()=>{category=i;index=0;gallery()});
+function swipe(el,act){
+ let start;
+ el.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+ el.addEventListener('touchend',e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6)act(dx<0?1:-1);
+  start=null;
+ },{passive:true});
+}
+swipe(prints,gallery);swipe(inside,d=>slide?.(d));gallery();
 
-    if (toggle && links) {
-      toggle.addEventListener('click', () => {
-        links.classList.toggle('open');
-      });
-      links.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => links.classList.remove('open'));
-      });
-    }
-  }
+// Offline-friendly postcard printing. Local file URLs need embedded plates to export canvas data.
+const wishes={reunion:'迟到了二十八年，终于到家了。',pastpass:'小满，窗边那盏灯，爸爸看见了。',futurepass:'下一站，换我去站台接你。',goldpass:'三封回信，一盏为你留的灯。'};
+const card=$('#card'),ctx=card.getContext('2d'),wish=$('#wish'),author=$('#author'),serial=$('#serial'),save=$('#custom button'),msg=$('#passNote');
+let key='reunion',plate;
+function draw(){
+ $('#len').textContent=wish.value.length+' / 24';
+ if(!plate?.naturalWidth)return;
+ ctx.clearRect(0,0,1664,656);ctx.drawImage(plate,0,0,1664,656);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.shadowColor='#0007';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
+ function line(txt,size,y,w,c){
+   const face='px "Songti SC","SimSun","Microsoft YaHei",serif';
+   ctx.font='600 '+size+face;
+   const scale=Math.min(1,w/ctx.measureText(txt).width);
+   ctx.font='600 '+(size*scale)+face;ctx.fillStyle=c;
+   ctx.fillText(txt,653,y,w);
+ }
+ line(wish.value.trim()||wishes[key],56,446,1040,'#fff0cf');
+ line((author.value.trim()||'北窗旅人')+'     /     No. '+(serial.value.trim()||'1225-2345'),34,568,940,'#ffd08b');
+ ctx.shadowColor='transparent';
+}
+function choose(k){
+ if(!wish.value.trim()||(!wish.dataset.personal && Object.values(wishes).includes(wish.value)))wish.value=wishes[k];
+ key=k;save.disabled=true;
+ all('#swatches button').forEach(b=>b.setAttribute('aria-pressed',k===b.dataset.key));
+ const img=plate=new Image();
+ img.onload=()=>{if(plate===img){draw();save.disabled=false;msg.textContent='仅在本机生成 PNG 图片'}};
+ img.onerror=()=>{if(plate===img)msg.textContent='票面未载入，请重新选择'};
+ img.src=window.ticketArt?.[key]||'assets/img/ticket-'+key+'.jpg';
+}
+if(location.protocol==='file:'){
+ const script=document.createElement('script');script.src='plates.js';script.onload=()=>choose(key);document.head.append(script);
+}else choose(key);
+all('#swatches button').forEach(b=>b.onclick=()=>choose(b.dataset.key));
+$('#custom').oninput=draw;
+$('#custom').onsubmit=e=>{
+ e.preventDefault();if(save.disabled)return;
+ draw();
+ const filename='圣诞末班车-'+(serial.value.trim().replace(/[^a-z0-9_-]/gi,'')||'1225')+'.png';
+ card.toBlob(blob=>{
+   if(!blob)return;
+   const url=URL.createObjectURL(blob);
+   modal('<h2 id="modalTitle">车票已印好，旅途愉快</h2><img class="expanded-img" src="'+url+'" alt="个人纪念票"><a class="save" href="'+url+'" download="'+filename+'">保存纪念票 PNG ↓</a><p class="filmLabel">点击上方链接下载，或长按图片保存</p>');
+   cleanup=()=>URL.revokeObjectURL(url);
 
-  /* ============================================================
-     4. LIGHTBOX MODAL
-     ============================================================ */
-  let lightboxList = GALLERY_ITEMS;
-  let lightboxIdx = 0;
+ },'image/png');
+};
+})();
 
-  const lb = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lb-img');
-  const lbCap = document.getElementById('lb-caption');
-
-  function openLightbox(items, idx) {
-    lightboxList = items;
-    lightboxIdx = (idx + items.length) % items.length;
-    renderLightbox();
-    lb.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLightbox() {
-    lb.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  function renderLightbox() {
-    const item = lightboxList[lightboxIdx];
-    if (!item) return;
-    lbImg.src = item.src;
-    lbImg.alt = item.title;
-    lbCap.innerHTML = `${item.title} (${lightboxIdx + 1} / ${lightboxList.length})<span>${item.desc || ''}</span>`;
-  }
-
-  function initLightbox() {
-    document.getElementById('lb-close').addEventListener('click', closeLightbox);
-    document.getElementById('lb-prev').addEventListener('click', () => {
-      lightboxIdx = (lightboxIdx - 1 + lightboxList.length) % lightboxList.length;
-      renderLightbox();
-    });
-    document.getElementById('lb-next').addEventListener('click', () => {
-      lightboxIdx = (lightboxIdx + 1) % lightboxList.length;
-      renderLightbox();
-    });
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLightbox();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (!lb.classList.contains('open')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') {
-        lightboxIdx = (lightboxIdx - 1 + lightboxList.length) % lightboxList.length;
-        renderLightbox();
-      }
-      if (e.key === 'ArrowRight') {
-        lightboxIdx = (lightboxIdx + 1) % lightboxList.length;
-        renderLightbox();
-      }
-    });
-
-    // Spec image cards & Hero cover
-    document.querySelectorAll('[data-lb-src]').forEach(el => {
-      el.addEventListener('click', () => {
-        openLightbox([{
-          src: el.getAttribute('data-lb-src'),
-          title: el.getAttribute('data-lb-title') || '',
-          desc: el.getAttribute('data-lb-desc') || ''
-        }], 0);
-      });
-    });
-  }
-
-  /* ============================================================
-     5. DUAL TRAILER CINEMA & OST MUTUAL EXCLUSION
-     ============================================================ */
-  const videoEl = document.getElementById('main-video');
-  const audioEl = document.getElementById('ost-audio');
-
-  function initCinema() {
-    const tabs = document.querySelectorAll('[data-video]');
-    const tagEl = document.getElementById('vid-tag');
-    const titleEl = document.getElementById('vid-title');
-    const descEl = document.getElementById('vid-desc');
-    const hiEl = document.getElementById('vid-highlights');
-    const quoteEl = document.getElementById('vid-quote');
-
-    function selectVideo(key, autoplay = false) {
-      const v = VIDEOS[key];
-      if (!v) return;
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.video === key));
-      videoEl.pause();
-      videoEl.poster = v.poster;
-      videoEl.src = v.src;
-      videoEl.load();
-      tagEl.textContent = v.tag;
-      titleEl.textContent = v.title;
-      descEl.textContent = v.desc;
-      hiEl.innerHTML = v.highlights.map(item => `<li>${item}</li>`).join('');
-      quoteEl.textContent = v.quote;
-      if (autoplay) {
-        audioEl.pause();
-        videoEl.play().catch(() => {});
-      }
-    }
-
-    tabs.forEach(btn => {
-      btn.addEventListener('click', () => selectVideo(btn.dataset.video, true));
-    });
-
-    videoEl.addEventListener('play', () => {
-      if (!audioEl.paused) audioEl.pause();
-    });
-
-    const heroPlay = document.getElementById('hero-play-btn');
-    const heroCover = document.getElementById('hero-cover-img');
-    if (heroPlay) {
-      heroPlay.addEventListener('click', () => {
-        document.getElementById('cinema').scrollIntoView({ behavior: 'smooth' });
-        selectVideo('gameplay', true);
-      });
-    }
-    if (heroCover) {
-      heroCover.addEventListener('click', () => {
-        openLightbox([{ src: './assets/img/cover-square.webp', title: '《圣诞末班车》定制绘本主封面', desc: '拱形木窗、极光满月、星桥列车与提灯狐狸车长杜松' }], 0);
-      });
-    }
-  }
-
-  /* ============================================================
-     6. BRASS CLOCK ERA TIMELINE
-     ============================================================ */
-  function initJourney() {
-    const btns = document.querySelectorAll('[data-era]');
-    const imgEl = document.getElementById('era-img');
-    const badgeEl = document.getElementById('era-badge');
-    const titleEl = document.getElementById('era-title');
-    const descEl = document.getElementById('era-desc');
-    const tagsEl = document.getElementById('era-tags');
-    let currentEra = '1998';
-
-    function renderEra(key) {
-      const e = ERAS[key];
-      if (!e) return;
-      currentEra = key;
-      btns.forEach(b => b.classList.toggle('active', b.dataset.era === key));
-      imgEl.src = e.img;
-      imgEl.alt = e.title;
-      badgeEl.textContent = e.badge;
-      titleEl.textContent = e.title;
-      descEl.textContent = e.desc;
-      tagsEl.innerHTML = e.tags.map(t => `<span class="mini-tag">${t}</span>`).join('');
-    }
-
-    btns.forEach(b => b.addEventListener('click', () => renderEra(b.dataset.era)));
-
-    document.getElementById('era-media-wrap').addEventListener('click', () => {
-      const e = ERAS[currentEra];
-      openLightbox([{ src: e.img, title: e.title, desc: e.badge }], 0);
-    });
-  }
-
-  /* ============================================================
-     7. FILTERABLE 4.2.0 GALLERY
-     ============================================================ */
-  function initGallery() {
-    const grid = document.getElementById('gallery-grid');
-    const filters = document.querySelectorAll('[data-filter]');
-
-    function render(filter) {
-      const items = filter === 'all' ? GALLERY_ITEMS : GALLERY_ITEMS.filter(x => x.cat === filter);
-      grid.innerHTML = items.map((item, idx) => `
-        <article class="gallery-card" data-gidx="${idx}">
-          <div class="gallery-thumb">
-            <img src="${item.src}" alt="${item.title}" loading="lazy" />
-          </div>
-          <div class="gallery-meta">
-            <div class="gallery-cat">${item.catLabel}</div>
-            <h3 class="gallery-title">${item.title}</h3>
-            <p class="gallery-desc">${item.desc}</p>
-          </div>
-        </article>
-      `).join('');
-
-      grid.querySelectorAll('.gallery-card').forEach(card => {
-        card.addEventListener('click', () => {
-          openLightbox(items, Number(card.dataset.gidx));
-        });
-      });
-    }
-
-    filters.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filters.forEach(f => f.classList.toggle('active', f === btn));
-        render(btn.dataset.filter);
-      });
-    });
-
-    render('all');
-  }
-
-  /* ============================================================
-     8. CHARACTERS & JUNIPER PETTING EASTER EGG
-     ============================================================ */
-  function initCharacters() {
-    const tabs = document.querySelectorAll('[data-char]');
-    const imgEl = document.getElementById('char-img');
-    let curChar = 'overview';
-
-    tabs.forEach(t => {
-      t.addEventListener('click', () => {
-        curChar = t.dataset.char;
-        tabs.forEach(b => b.classList.toggle('active', b === t));
-        imgEl.src = CHAR_VIEWS[curChar].src;
-        imgEl.alt = CHAR_VIEWS[curChar].title;
-      });
-    });
-
-    document.getElementById('char-visual').addEventListener('click', () => {
-      const c = CHAR_VIEWS[curChar];
-      openLightbox([{ src: c.src, title: c.title, desc: c.desc }], 0);
-    });
-
-    const petBtns = document.querySelectorAll('[data-pet]');
-    const replyEl = document.getElementById('juniper-reply');
-    petBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const r = PET_REPLIES[btn.dataset.pet];
-        if (!r) return;
-        petBtns.forEach(b => b.classList.toggle('active', b === btn));
-        replyEl.innerHTML = `<span>${r.text}</span><small>${r.meta}</small>`;
-      });
-    });
-  }
-
-  /* ============================================================
-     9. VINYL RECORD PLAYER (10 OST TRACKS) & 3-CHIME BELL SYNTH
-     ============================================================ */
-  function initOST() {
-    const listEl = document.getElementById('track-list');
-    const discEl = document.getElementById('vinyl-disc');
-    const armEl = document.getElementById('tonearm');
-    const eqEl = document.getElementById('eq-bars');
-    const coverEl = document.getElementById('vinyl-cover');
-    const titleEl = document.getElementById('ost-title');
-    const descEl = document.getElementById('ost-desc');
-    const curEl = document.getElementById('ost-cur');
-    const durEl = document.getElementById('ost-dur');
-    const seekEl = document.getElementById('ost-seek');
-    const playBtn = document.getElementById('ost-play');
-    const navBgmBtn = document.getElementById('nav-bgm-btn');
-    const navBgmIcon = document.getElementById('nav-bgm-icon');
-    const navBgmText = document.getElementById('nav-bgm-text');
-
-    let currentIdx = 0;
-    let loaded = false;
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
-
-    function renderTrackList() {
-      listEl.innerHTML = TRACKS.map((t, i) => `
-        <button class="track-item ${i === currentIdx ? 'active' : ''}" type="button" data-tidx="${i}">
-          <span class="track-num">${t.num}</span>
-          <span>
-            <span class="track-name">${t.title} · ${t.cn}</span>
-            <span class="track-note">${t.desc}</span>
-          </span>
-          <span class="track-badge">${i === currentIdx && !audioEl.paused ? '♫ 播放中' : '▶'}</span>
-        </button>
-      `).join('');
-
-      listEl.querySelectorAll('.track-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.tidx);
-          if (idx === currentIdx && loaded) {
-            togglePlay();
-          } else {
-            loadTrack(idx, true);
-          }
-        });
-      });
-    }
-
-    function syncPlayUI() {
-      const playing = !audioEl.paused;
-      discEl.classList.toggle('spinning', playing);
-      armEl.classList.toggle('engaged', playing);
-      eqEl.classList.toggle('active', playing);
-      playBtn.textContent = playing ? '⏸' : '▶';
-      navBgmBtn.classList.toggle('playing', playing);
-      navBgmIcon.textContent = playing ? '♫' : '♪';
-      navBgmText.textContent = playing ? `${TRACKS[currentIdx].num} 播放中` : '主题曲';
-      renderTrackList();
-    }
-
-    function loadTrack(idx, autoplay) {
-      currentIdx = (idx + TRACKS.length) % TRACKS.length;
-      const t = TRACKS[currentIdx];
-      coverEl.src = t.cover;
-      titleEl.textContent = `${t.num} ${t.title}`;
-      descEl.textContent = `${t.cn} — ${t.desc}`;
-      audioEl.src = t.src;
-      audioEl.load();
-      loaded = true;
-      seekEl.value = 0;
-      curEl.textContent = '0:00';
-      durEl.textContent = '0:00';
-      if (autoplay) {
-        if (!videoEl.paused) videoEl.pause();
-        audioEl.play().catch(() => {});
-      }
-      syncPlayUI();
-    }
-
-    function togglePlay() {
-      if (!loaded) {
-        loadTrack(currentIdx, true);
-        return;
-      }
-      if (audioEl.paused) {
-        if (!videoEl.paused) videoEl.pause();
-        audioEl.play().catch(() => {});
-      } else {
-        audioEl.pause();
-      }
-    }
-
-    playBtn.addEventListener('click', togglePlay);
-    navBgmBtn.addEventListener('click', togglePlay);
-    document.getElementById('ost-prev').addEventListener('click', () => loadTrack(currentIdx - 1, true));
-    document.getElementById('ost-next').addEventListener('click', () => loadTrack(currentIdx + 1, true));
-
-    audioEl.addEventListener('play', syncPlayUI);
-    audioEl.addEventListener('pause', syncPlayUI);
-    audioEl.addEventListener('ended', () => loadTrack(currentIdx + 1, true));
-    audioEl.addEventListener('loadedmetadata', () => {
-      durEl.textContent = fmtTime(audioEl.duration);
-    });
-    audioEl.addEventListener('timeupdate', () => {
-      if (!audioEl.duration) return;
-      curEl.textContent = fmtTime(audioEl.currentTime);
-      seekEl.value = String((audioEl.currentTime / audioEl.duration) * 100);
-    });
-
-    seekEl.addEventListener('input', () => {
-      if (audioEl.duration) {
-        audioEl.currentTime = (Number(seekEl.value) / 100) * audioEl.duration;
-      }
-    });
-
-    renderTrackList();
-
-    // 3-Chime Brass Bell Motif Synth (低 -> 高 -> 中 = C5 -> G5 -> E5)
-    let actx = null;
-    const freqMap = { low: 523.25, mid: 659.25, high: 783.99 };
-    const seq = [];
-    const chimeStatus = document.getElementById('chime-status');
-
-    function playBell(kind) {
-      try {
-        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-        if (actx.state === 'suspended') actx.resume();
-        const now = actx.currentTime;
-        const base = freqMap[kind] || 523.25;
-        // Warm brass bell partials
-        [1, 2.02, 2.98].forEach((mult, i) => {
-          const osc = actx.createOscillator();
-          const gain = actx.createGain();
-          osc.type = i === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(base * mult, now);
-          const amp = i === 0 ? 0.22 : (i === 1 ? 0.08 : 0.035);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(amp, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + (i === 0 ? 1.35 : 0.65));
-          osc.connect(gain);
-          gain.connect(actx.destination);
-          osc.start(now);
-          osc.stop(now + 1.4);
-        });
-      } catch (_) {}
-    }
-
-    const labelMap = { low: '低', mid: '中', high: '高' };
-    document.querySelectorAll('[data-bell]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.bell;
-        playBell(k);
-        btn.classList.add('ringing');
-        setTimeout(() => btn.classList.remove('ringing'), 200);
-        seq.push(k);
-        if (seq.length > 3) seq.shift();
-        const shown = seq.map(s => labelMap[s]).join(' · ');
-        if (seq.length === 3 && seq[0] === 'low' && seq[1] === 'high' && seq[2] === 'mid') {
-          chimeStatus.innerHTML = '✦ <strong>暗号吻合（低 · 高 · 中）！</strong>正是爸爸回家的声音——正在为你点亮 01《圣诞末班车》黑胶！';
-          chimeStatus.style.color = '#fff0cf';
-          loadTrack(0, true);
-        } else {
-          chimeStatus.textContent = `当前敲响：${shown}（暗号提示：低 · 高 · 中）`;
-          chimeStatus.style.color = '';
-        }
-      });
-    });
-  }
-
-  /* ============================================================
-     10. COMMEMORATIVE TICKET STUDIO (EXACT Arrival.kt COORDINATES)
-     ============================================================ */
-  function initTicketStudio() {
-    const canvas = document.getElementById('ticket-canvas');
-    const ctx = canvas.getContext('2d');
-    const wishInput = document.getElementById('ticket-wish');
-    const wishCount = document.getElementById('wish-count');
-    const sigInput = document.getElementById('ticket-sig');
-    const serialInput = document.getElementById('ticket-serial');
-    const styleBtns = document.querySelectorAll('[data-ticket]');
-
-    let curKey = 'reunion';
-    const plateCache = {};
-
-    function drawTicket() {
-      const img = plateCache[curKey];
-      if (!img || !img.complete) return;
-
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(img, 0, 0, W, H);
-
-      const wish = (wishInput.value || '').trim() || TICKET_PLATES[curKey].defaultWish;
-      const sig = (sigInput.value || '').trim() || '北窗车站';
-      const serial = (serialInput.value || '').trim() || '20261225-1225';
-
-      // Exact Arrival.kt layout: caption centered at (653, 446), maxWidth 1040, #FFF0CF
-      const scaleX = W / 1664;
-      const scaleY = H / 656;
-      const cx = 653 * scaleX;
-      const cy = 446 * scaleY;
-      const maxW = 1040 * scaleX;
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      let fontSize = 56 * scaleY;
-      const serifStack = '"Songti SC", "STSong", "Noto Serif SC", "Microsoft YaHei", serif';
-      ctx.font = `700 ${fontSize}px ${serifStack}`;
-      const measured = ctx.measureText(wish).width;
-      if (measured > maxW) {
-        fontSize = fontSize * (maxW / measured);
-        ctx.font = `700 ${fontSize}px ${serifStack}`;
-      }
-
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 3;
-      ctx.fillStyle = '#fff0cf';
-      ctx.fillText(wish, cx, cy);
-
-      // Exact Arrival.kt serial line centered at (653, 568), #FFD08B
-      const creditLine = `${sig}     /     No. ${serial}`;
-      let sSize = 34 * scaleY;
-      ctx.font = `600 ${sSize}px ${serifStack}`;
-      const sMeasured = ctx.measureText(creditLine).width;
-      const sMaxW = 940 * scaleX;
-      if (sMeasured > sMaxW) {
-        sSize = sSize * (sMaxW / sMeasured);
-        ctx.font = `600 ${sSize}px ${serifStack}`;
-      }
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 2;
-      ctx.fillStyle = '#ffd08b';
-      ctx.fillText(creditLine, cx, 568 * scaleY);
-      ctx.shadowColor = 'transparent';
-    }
-
-    function loadPlate(key) {
-      curKey = key;
-      if (!plateCache[key]) {
-        const img = new Image();
-        img.onload = () => {
-          if (img.naturalWidth && img.naturalHeight) {
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-          }
-          drawTicket();
-        };
-        img.src = TICKET_PLATES[key].src;
-        plateCache[key] = img;
-      } else if (plateCache[key].complete) {
-        drawTicket();
-      }
-    }
-
-    styleBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.ticket;
-        styleBtns.forEach(b => b.classList.toggle('active', b === btn));
-        // If current wish is one of the defaults, switch cleanly to the new plate's default
-        const defaults = Object.values(TICKET_PLATES).map(p => p.defaultWish);
-        if (!wishInput.value.trim() || defaults.includes(wishInput.value.trim())) {
-          wishInput.value = TICKET_PLATES[key].defaultWish;
-          wishCount.textContent = `${wishInput.value.length} / 24`;
-        }
-        loadPlate(key);
-      });
-    });
-
-    wishInput.addEventListener('input', () => {
-      wishCount.textContent = `${wishInput.value.length} / 24`;
-      drawTicket();
-    });
-    sigInput.addEventListener('input', drawTicket);
-    serialInput.addEventListener('input', drawTicket);
-
-    document.querySelectorAll('.wish-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        wishInput.value = chip.textContent.trim();
-        wishCount.textContent = `${wishInput.value.length} / 24`;
-        drawTicket();
-      });
-    });
-
-    document.getElementById('serial-rand').addEventListener('click', () => {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      serialInput.value = `20261225-${code}`;
-      drawTicket();
-    });
-
-    document.getElementById('ticket-download').addEventListener('click', () => {
-      drawTicket();
-      const link = document.createElement('a');
-      const serial = (serialInput.value || '1225').replace(/[^A-Za-z0-9_-]/g, '');
-      link.download = `ChristmasLastTrain-${curKey}-${serial}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    });
-
-    wishCount.textContent = `${wishInput.value.length} / 24`;
-    loadPlate('reunion');
-  }
-
-  /* ============================================================
-     BOOT
-     ============================================================ */
-  initSnow();
-  initNavbar();
-  initLightbox();
-  initCinema();
-  initJourney();
-  initGallery();
-  initCharacters();
-  initOST();
-  initTicketStudio();
+// Mix the two room captures without losing native range and keyboard gestures.
+(() => {
+ const range=document.getElementById('compare');
+ const layer=document.getElementById('layer');
+ const story=document.getElementById('spaceStory');
+ const scenes=[
+  [24,layer.alt,story.textContent],
+  [12,'列车驶入极光下的雪村','检完票，卧室变成了车厢。窗前是飘雪的村庄，桌上跑着一列小火车。拨动黄铜钟，回到记忆里的平安夜。'],
+  [32,'第零站的圣诞树','列车开回房间，桌面多了一棵圣诞树。找回四件旧物，一件一件摆好，听它们合奏一首回家的曲子。']
+ ];
+ range.oninput=()=>range.closest('.glass').style.setProperty('--split',range.value+'%');
+ const tabs=document.querySelectorAll('.roomTabs button');
+ tabs.forEach((btn,i)=>btn.onclick=()=>{
+   tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   const [id,alt,copy]=scenes[i];layer.src='assets/art/room'+id+'.webp';
+   layer.alt=alt;story.textContent=copy;
+   if(range.valueAsNumber<40){range.value=72;range.oninput()}
+ });
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const motion=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.animate([{opacity:.05,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:720,easing:'cubic-bezier(.19,1,.4,1)'});
+    motion.unobserve(e.target);
+  }),{threshold:.15});
+  document.querySelectorAll('.storycopy,.chap,.exhibit,.reel,.counter .desk,.nw-ost-heading,#cast-heading').forEach(el=>motion.observe(el));
+ }
 })();

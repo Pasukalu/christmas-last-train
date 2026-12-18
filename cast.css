@@ -1,0 +1,319 @@
+/* The late-night mail train's five illustrated portraits */
+#cast {
+  --cast-cream: #fff4dc;
+  --cast-gold: #efcf93;
+  --cast-ink: #071522;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--cast-cream);
+  background: var(--cast-ink);
+  text-align: left;
+  font-family: var(--serif);
+}
+#cast button {
+  display: block;
+  appearance: none;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+#cast button:focus-visible {
+  outline: 2px solid var(--cast-cream);
+  outline-offset: 4px;
+}
+#cast .cast-scene,
+#cast .cast-scene::after,
+#cast .cast-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#cast .cast-scene { z-index: -1; }
+#cast .cast-landscape {
+  object-fit: cover;
+  object-position: 64% center;
+  opacity: .84;
+}
+#cast .cast-landscape + .cast-landscape {
+  animation: cast-dissolve .65s both;
+}
+#cast .cast-scene::after {
+  content: "";
+  background:
+    linear-gradient(180deg, var(--cast-ink) 0%, transparent 27%, transparent 72%, var(--cast-ink)),
+    linear-gradient(90deg,#061321e3 8%, #061321ce 31%, #06132166 54%, #06132124 76%, #0613217a);
+}
+#cast .cast-inner {
+  width: min(82%, 1460px);
+  margin: 0 auto;
+  min-height: max(720px, 100svh);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  grid-template-columns: 46% 54%;
+  grid-template-rows: auto auto auto;
+  gap: clamp(30px, 5svh, 65px) 0;
+  padding-block: max(98px, 10svh) max(64px, 8svh);
+}
+#cast #cast-heading {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: clamp(9px, 1.1vw, 20px);
+  font: 500 clamp(36px, 4vw, 70px)/1.16 var(--serif);
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+#cast #cast-heading svg {
+  width: .95em;
+  color: var(--cast-gold);
+}
+#cast #cast-heading span {
+  color: var(--cast-gold);
+  max-width: 12em;
+  font: normal clamp(10px, .85vw, 14px)/1.6 Georgia, serif;
+  letter-spacing: .21em;
+  text-transform: uppercase;
+  white-space: normal;
+}
+#cast .cast-details,
+#cast .cast-roster { grid-column: 1; z-index: 2; }
+#cast .cast-details {
+  width: 100%;
+  max-width: 520px;
+  text-shadow: 0 3px 16px #061321bb;
+}
+#cast .cast-name {
+  display: flex;
+  align-items: end;
+  gap: 1.45em;
+}
+#cast .cast-name h3 {
+  margin: 0;
+  font: 500 clamp(66px, 6.5vw, 116px)/1.1 var(--serif);
+  letter-spacing: .12em;
+}
+#cast .cast-name span {
+  margin-bottom: .62em;
+  color: var(--cast-gold);
+  font: italic clamp(19px, 1.6vw, 26px)/1 Georgia, serif;
+  letter-spacing: .05em;
+}
+#cast .cast-post {
+  margin: 18px 0 0;
+  color: var(--cast-gold);
+  font-size: clamp(14px, 1.05vw, 20px);
+  line-height: 1.45;
+  letter-spacing: .17em;
+}
+#cast .cast-post span {
+  display: inline-block;
+  height: .38em;
+  width: .38em;
+  background: currentColor;
+  transform: translateY(-.15em) rotate(45deg);
+  margin: 0 1.1em;
+}
+#cast .cast-story {
+  max-width: min(27em, 95%);
+  margin: 1.25em 0 0;
+  color: #ece9e3;
+  font-size: clamp(15px, 1.14vw, 20px);
+  line-height: 2;
+  letter-spacing: .055em;
+}
+#cast .cast-line {
+  color: var(--cast-cream);
+  margin: 1.25em 0 0;
+  padding: .1em 0 .1em 1.22em;
+  border-left: 1px solid #efcf93b0;
+  font: 500 clamp(16px, 1.35vw, 23px)/1.65 var(--serif);
+  letter-spacing: .07em;
+}
+#cast .cast-line::before { content: "「"; margin-left: -.6em; }
+#cast .cast-line::after { content: "」"; }
+#cast .cast-line::before,
+#cast .cast-line::after { color: var(--cast-gold); }
+#cast .cast-profile.cast-refresh,
+#cast .cast-line.cast-refresh { animation: cast-ink .48s both ease-out; }
+#cast .cast-roster {
+  --cast-coin: clamp(50px, 5vw, 88px);
+  display: flex;
+  gap: clamp(14px, 2vw, 34px);
+  justify-content: space-between;
+}
+#cast .cast-roster button {
+  position: relative;
+  color: #b9c0c7;
+  text-align: center;
+  font: 400 clamp(13px, 1vw, 16px)/1.3 Georgia, var(--serif);
+  letter-spacing: .09em;
+  transition: color .3s;
+}
+#cast .cast-roster span {
+  display: block;
+  position: relative;
+  width: var(--cast-coin);
+  aspect-ratio: 1;
+  margin: 0 auto 14px;
+  background: radial-gradient(circle at 50% 70%, #876546, #1a2837);
+  border: 1px solid #efcf9378;
+  border-radius: 50%;
+  transition: border-color .35s, box-shadow .35s, transform .35s;
+}
+#cast .cast-roster span::before {
+  position: absolute;
+  inset: -6px;
+  content: "";
+  opacity: 0;
+  border-radius: 50%;
+  border: 1px solid var(--cast-gold);
+  transition: opacity .35s, transform .35s;
+  transform: scale(.75);
+}
+#cast .cast-roster span::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  aspect-ratio: 1;
+  top: -6px;
+  left: 50%;
+  opacity: 0;
+  background: #ffdc95;
+  box-shadow: 0 0 9px #ffb476;
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: opacity .35s;
+}
+#cast .cast-roster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: filter .4s;
+  filter: saturate(.55) brightness(.8);
+}
+#cast .cast-roster button:is(:hover, [aria-pressed="true"]) { color: var(--cast-gold); }
+#cast .cast-roster button:is(:hover, [aria-pressed="true"]) img { filter: none; }
+#cast .cast-roster button[aria-pressed="true"] span {
+  background: radial-gradient(circle at 50% 70%, #efae64, #75352c);
+  box-shadow: 0 0 20px #ffc38445;
+  border-color: var(--cast-gold);
+  transform: translateY(-4px);
+}
+#cast .cast-roster button[aria-pressed="true"] span::before { opacity: .9; transform: scale(1); }
+#cast .cast-roster button[aria-pressed="true"] span::after { opacity: 1; }
+#cast .cast-stage {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: stretch;
+  justify-self: stretch;
+  isolation: isolate;
+}
+#cast .cast-orrery {
+  position: absolute;
+  color: var(--cast-gold);
+  opacity: .56;
+  top: 50%;
+  left: 50%;
+  width: min(112%, 84svh);
+  transform: translate(-50%,-50%);
+  animation: cast-revolve 160s infinite linear;
+  pointer-events: none;
+  overflow: visible;
+}
+#cast .cast-actor {
+  position: absolute;
+  inset: -5% 0;
+  width: 100%;
+  height: 110%;
+  border-radius: 50%;
+  touch-action: pan-y;
+}
+#cast .cast-actor::before {
+  position: absolute;
+  content: "";
+  inset: 8% -10%;
+  background: radial-gradient(ellipse, #ffc77359, #f6952f0a 60%, transparent 70%);
+}
+#cast .cast-portrait {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px #061321b8);
+}
+#cast .cast-portrait + .cast-portrait { animation: cast-arrive .5s both ease-out; }
+#cast .cast-portrait.cast-previous { animation: cast-depart .28s both ease-in; }
+#cast:not([data-cast-id="juniper"]) .cast-portrait { mask-image: linear-gradient(#000 82%, transparent 100%); }
+#cast .cast-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  right: 1%;
+  bottom: 6%;
+  color: var(--cast-cream);
+  background: linear-gradient(90deg,transparent,#071522d0 22%,#071522d0 78%,transparent);
+  font: normal 14px/1.6 var(--serif);
+  letter-spacing: .15em;
+  padding: 9px 25px;
+}
+#cast .cast-hint svg { color: var(--cast-gold); width: 1.35em; transition: transform .3s; }
+#cast .cast-actor:hover .cast-hint svg { transform: translateY(-3px) rotate(-10deg); }
+@keyframes cast-arrive { from { opacity: 0; transform: translateX(16px); } }
+@keyframes cast-depart { to { opacity: 0; transform: translateX(-8px); } }
+@keyframes cast-ink { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cast-dissolve { from { opacity: 0; } }
+@keyframes cast-revolve { to { transform: translate(-50%,-50%) rotate(360deg); } }
+@media (max-width: 1080px) {
+  #cast .cast-inner { width: 86%; grid-template-columns: 50% 50%; }
+  #cast .cast-roster { gap: 16px; }
+  #cast .cast-story { max-width: 90%; }
+}
+@media (max-width: 830px) {
+  #cast .cast-inner {
+    width: 88%;
+    grid-template-columns: 100%;
+    grid-template-rows: auto clamp(275px, 46svh, 445px) auto auto;
+    padding-block: 88px 55px;
+    gap: 23px;
+    justify-items: center;
+  }
+  #cast .cast-stage { grid-area: 2 / 1 / 3 / 2; }
+  #cast .cast-orrery { width: min(105%, 50svh, 485px); }
+  #cast .cast-hint { bottom: 3%; right: -3%; font-size: 12px; }
+  #cast .cast-details { max-width: 515px; }
+  #cast .cast-name { gap: 10px; }
+  #cast .cast-name h3 { font-size: 46px; }
+  #cast .cast-name span { margin-bottom: .3em; font-size: 17px; }
+  #cast .cast-post { margin-top: 8px; font-size: 13px; }
+  #cast .cast-story { max-width: 100%; margin-top: 12px; font-size: 14px; line-height: 1.8; }
+  #cast .cast-line { margin-top: 14px; font-size: 16px; }
+  #cast .cast-roster {
+    width: min(97%, 420px);
+    gap: 0;
+    --cast-coin: min(12vw, 60px);
+    margin-top: 12px;
+  }
+  #cast .cast-scene::after {
+    background:
+      linear-gradient(#071522, #07152238 28%, #07152244 43%, #071522e0 63%, #071522),
+      linear-gradient(90deg,#07152266,transparent 80%);
+  }
+  #cast .cast-landscape { object-position: 69% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cast .cast-previous { visibility: hidden; }
+  #cast *, #cast *::before, #cast *::after { animation: none !important; transition: none !important; }
+}
+
