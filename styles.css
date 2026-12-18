@@ -377,3 +377,63 @@ footer strong{font:16px var(--serif);color:#ffe0ad;display:block;letter-spacing:
 @keyframes openNav{from{opacity:0;translate:0 -8px}}
 @media(max-width:390px){.platform{gap:3px}.platform b{font-size:10px}.platform>svg{width:25px}#atmosphere{width:32px;height:32px}}
 
+/* Fit gallery controls to the actual image bounds; reserve a separate row on phones. */
+#inside.imageView .expanded-img{max-width:min(86vw,calc(100vw - 164px))}
+@media(max-width:900px){
+ #inside.imageView{width:96vw;padding:58px 0 10px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center}
+ #inside.imageView #modalTitle,#inside.imageView .expanded-img{grid-column:1/-1}
+ #inside.imageView .expanded-img{max-width:94vw;max-height:calc(100dvh - 192px)}
+ #inside.imageView .turn{position:static;transform:none;grid-row:3;justify-self:center}
+ #inside.imageView .prev{grid-column:1}#inside.imageView .next{grid-column:3}
+ #inside.imageView .save{grid-column:2;grid-row:3}
+ #gallery .carousel .turn{top:calc(100% + 48px)}
+ #gallery .cap{max-width:calc(100% - 126px);text-align:center;line-height:1.5;text-wrap:balance}
+ .cap span{flex:none}
+ #gallery .prints button{width:85vw}
+ #gallery .carousel{height:47.8125vw}
+ .strip{flex-wrap:wrap;gap:6px 12px}
+}
+@media(max-width:540px){
+ .strip{display:grid;gap:7px;margin-top:18px}
+ .strip strong{border:none;padding:0;font-size:clamp(18px,5vw,22px)}
+ .strip small{font-size:13px}
+ .lamplight{width:54px;height:72px;top:57%}
+ .identity p{white-space:nowrap}
+ #sound-start{top:calc(100% + 6px);font-size:12px;padding:6px 10px}
+}
+@media(max-width:1000px){
+ .expanded #nav{max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain}
+}
+@media(max-height:540px) and (orientation:landscape){
+ :root{--bar:52px}
+ #home{height:max(100svh,350px);min-height:350px}
+ .opening{top:0;bottom:auto;height:100%}
+ .vista{width:100%;left:0;transform:none;animation:none}
+ .vista img{object-fit:cover;object-position:59% 10%}
+ #home:before{background:linear-gradient(90deg,#03132795,transparent 66%)}
+ #home:after{background:linear-gradient(transparent 75%,#071522)}
+ #home .identity{top:51%;left:26%;width:min(44vw,93svh);min-width:0}
+ #home .identity p{font-size:clamp(12px,1.85vw,16px);letter-spacing:.1em;margin:10px 0}
+ #home .roman{font-size:clamp(9px,1.25vw,13px);gap:5px}
+ #home .actions{gap:9px}
+ #home .actions .foil{min-width:0;padding:0 12px;gap:4px;height:37px;font-size:clamp(11px,1.55vw,14px)}
+ #home .hud{bottom:8px}
+ #home .explore span,#home .clock span{display:none}
+ #home .lamplight{left:55%;top:61%;width:54px;height:70px}
+ #inside video{max-height:calc(100dvh - 110px)}
+ #inside #modalTitle{font-size:18px;margin:10px 48px}
+ #inside .filmLabel{margin:9px auto}
+ .dismiss{top:24px;width:34px;height:34px;right:10px}
+ #inside.imageView{padding-top:4px}
+ #inside.imageView .expanded-img{max-height:calc(100dvh - 115px)}
+ #inside .note{margin:48px auto}
+}
+@media(max-width:540px) and (orientation:portrait){
+ .vista{width:100%;left:0;transform:none;min-width:0}
+ .vista img{object-fit:cover;object-position:79% 50%}
+ @media(max-aspect-ratio: 9/20){.vista img{object-position:76% 50%}.vista .lamplight{left:max(30px,calc(76% - 23.5svh))}}
+ .lamplight{left:max(31px,calc(79% - max(199px,26.9svh)))}
+ #mast #sound-start{left:4%;right:auto;width:max-content;font-size:11px;padding:6px 9px}
+
+}
+
