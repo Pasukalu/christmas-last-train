@@ -19,12 +19,12 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preload" as="image" href="assets/art/station.webp">
 <link rel="preload" as="image" href="assets/art/wordmark.webp">
-<link rel="stylesheet" href="styles.css?v=1225d">
-<link rel="stylesheet" href="cast.css?v=1225d">
-<link rel="stylesheet" href="record.css?v=1225d">
-<script defer src="cast.js?v=1225d"></script>
-<script defer src="record.js?v=1225d"></script>
-<script defer src="app.js?v=1225d"></script>
+<link rel="stylesheet" href="styles.css?v=1225e">
+<link rel="stylesheet" href="cast.css?v=1225e">
+<link rel="stylesheet" href="record.css?v=1225e">
+<script defer src="cast.js?v=1225e"></script>
+<script defer src="record.js?v=1225e"></script>
+<script defer src="app.js?v=1225e"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -50,6 +50,7 @@
 <a class="passLink" href="#ticket"><svg><use href="#stamp"/></svg>领取车票</a>
 <button id="burger" aria-label="展开导航" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
 </div>
+<button id="sound-start" type="button" hidden>♫　点击开启原声</button>
 <div id="lineProgress"></div>
 </header>
 <main>
@@ -300,6 +301,12 @@
         <button class="nw-ost-repeat" type="button" aria-label="单曲循环" aria-pressed="false" title="单曲循环">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11V9a4 4 0 014-4h12l-3-3M21 13v2a4 4 0 01-4 4H5l3 3M19 5l-3 3M5 19l3-3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 11l2-1.5v5"/></svg>
         </button>
+      </div>
+      <div class="nw-ost-volume-row">
+        <button class="nw-ost-mute" type="button" aria-pressed="false">静音</button>
+        <label for="ost-volume">音量</label>
+        <input id="ost-volume" type="range" class="nw-ost-volume nw-ost-seek" min="0" max="100" step="1" value="12">
+        <output for="ost-volume" class="nw-ost-percent">12%</output>
       </div>
       <audio id="ostAudio" preload="metadata" src="assets/audio/01-christmas-last-train.mp3"></audio>
     </div>

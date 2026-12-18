@@ -144,61 +144,128 @@
   }
   // Keep user intent separate from temporary pauses for full-length films.
   const preference = "nw1225.music";
-  let wanted = true, film = false, restore = false, frame = 0, generation = 0;
-  let blocked = false;
-  try { wanted = localStorage.getItem(preference) !== "off"; } catch {}
-  const target = 0.12;
+  const slider = find("volume"), percent = find("percent"), mute = find("mute");
+  const prompt = document.getElementById("sound-start");
+  let wanted = true, film = false, restore = false, generation = 0;
+  let level = 12, rampTimer, pending = false, blocked = false;
+  try {
+    wanted = localStorage.getItem(preference) !== "off";
+    const saved = Number(localStorage.getItem("nw1225.level"));
+    if (saved >= 1 && saved <= 100) level = Math.round(saved);
+  } catch {}
   function remember(value) {
     wanted = value;
-    try { localStorage.setItem(preference, value ? "on" : "off"); } catch {}
+    try {
+      localStorage.setItem(preference, value ? "on" : "off");
+      localStorage.setItem("nw1225.level", String(level));
+    } catch {}
+  }
+  let context, gain;
+  function output(value) {
+    if (gain) gain.gain.value = value;
+    else { try { audio.volume = value; } catch {} }
+  }
+  function prepare() {
+    output(level/100);
+    if (!gain && Math.abs(audio.volume-level/100) > .001) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || location.protocol === "file:") return false;
+      context = new AC();
+      const volume = context.createGain();
+      volume.gain.value = level/100;
+      volume.connect(context.destination);
+      context.createMediaElementSource(audio).connect(volume);
+      gain = volume;
+    }
+    if (context && context.state !== "running") context.resume().catch(()=>{});
+    return true;
+  }
+  function renderVolume() {
+    const v = wanted ? level : 0;
+    slider.value = v;
+    slider.style.setProperty("--ost-progress", v+"%");
+    slider.setAttribute("aria-valuetext",v+"%");
+    percent.textContent = v+"%";
+    mute.textContent = wanted ? "静音" : "取消静音";
+    mute.setAttribute("aria-pressed", String(!wanted));
+    prompt.hidden = !blocked || !wanted || film;
   }
   function halt() {
     generation++;
-    cancelAnimationFrame(frame);
+    clearInterval(rampTimer);
+    pending = false;
     audio.pause();
+    if (!wanted) output(0);
+    renderVolume();
   }
-  function enter() {
-    cancelAnimationFrame(frame);
-    const id = generation;
+  function fadeIn() {
+    clearInterval(rampTimer);
     const start = performance.now();
-    function ramp(now) {
-      if (id !== generation || audio.paused || film || !wanted) return;
-      const t = Math.min(1, Math.max(0, (now - start) / 2400));
-      audio.volume = target * t * t * (3 - 2 * t);
-      if (t < 1) frame = requestAnimationFrame(ramp);
-    }
-    frame = requestAnimationFrame(ramp);
+    rampTimer = setInterval(()=>{
+      const t = Math.min(1,(performance.now()-start)/2400);
+      output(level/100 * (.08+.92*t*t*(3-2*t)));
+      if (t >= 1) clearInterval(rampTimer);
+    },40);
   }
-  async function play(auto = false) {
+  async function play(auto=false) {
     if (film || !wanted) return;
     const id = ++generation;
-    cancelAnimationFrame(frame);
+    pending = true;
     blocked = false;
+    clearInterval(rampTimer);
+    renderVolume();
     try {
       if (audio.error) audio.load();
       displayTrack();
-      // Start almost silent, without relying on muted-autoplay exceptions.
-      audio.volume = 0.0001;
-      if (auto && audio.volume > target) {
-        blocked = true;
-        return;
+      if (!prepare()) {
+        if (auto) throw new Error("Manual playback required");
+        status.textContent = "请使用设备音量键调节";
       }
+      if (auto) output(level/100*.08);
+      audio.muted = false;
       await audio.play();
-      if (id === generation && !audio.paused) enter();
+      if (id !== generation) return;
+      pending = false;
+      if (auto && !audio.paused) fadeIn();
     } catch (err) {
-      if (id !== generation || err.name === "AbortError") return;
-      blocked = auto && err.name === "NotAllowedError";
-      if (!blocked && !auto) status.textContent = "暂时无法播放，请重试";
+      if (id !== generation) return;
+      pending = false;
+      blocked = true;
+      if (!auto) status.textContent = "未能播放，点击重试";
       setPlaying();
+      renderVolume();
     }
   }
   function togglePlayback() {
     if (film) return;
-    blocked = false;
-    remember(audio.paused);
-    if (wanted) return play();
-    halt();
+    if (!audio.paused && !audio.ended) {
+      remember(false);
+      blocked = false;
+      halt();
+    } else {
+      remember(true);
+      return play();
+    }
   }
+  function changeVolume(value) {
+    if (film) return;
+    clearInterval(rampTimer);
+    if (!value) {
+      blocked = false;
+      remember(false);
+      halt();
+      return;
+    }
+    level = value;
+    remember(true);
+    renderVolume();
+    if (audio.paused || pending) play();
+    else output(level/100);
+  }
+  slider.addEventListener("input",()=>changeVolume(Number(slider.value)));
+  mute.addEventListener("click",()=>changeVolume(wanted ? 0 : level));
+  prompt.onclick = ()=>{remember(true);play()};
+  renderVolume();
   window.ostFilm = open => {
     if (film === open) return;
     film = open;
@@ -208,29 +275,30 @@
     } else {
       const resume = restore;
       restore = false;
+      renderVolume();
       if (resume && wanted) play(true);
     }
   };
-  audio.addEventListener("play", () => {
-    if (film || !wanted) halt();
-  });
+  audio.addEventListener("play",()=>{if (film || !wanted) halt()});
   function autoStart() {
-    if (!wanted || document.hidden || film || !audio.paused) return;
-    play(true);
+    if (wanted && !document.hidden && !film && audio.paused) play(true);
   }
-  // A blocked start is retried once on an intentional page interaction.
-  document.addEventListener("click", event => {
-    if (!blocked || !wanted || film || !audio.paused ||
-        event.target.closest("#sound,#music,dialog,[data-film],#puzzle")) return;
-    play(true);
-  }, true);
+  function unlock(e) {
+    if (!blocked || !wanted || film || !audio.paused || document.hidden ||
+        e.target.closest("#sound,#sound-start,.nw-ost-controls,.nw-ost-stage,[data-track],dialog,[data-film]")) return;
+    play();
+  }
+  document.addEventListener("click",unlock,true);
+  document.addEventListener("keydown",e=>{
+    if (["Enter"," "].includes(e.key) && !e.repeat) unlock(e);
+  },true);
   if (document.hidden) {
     const firstVisit = () => {
       if (document.hidden) return;
-      document.removeEventListener("visibilitychange", firstVisit);
+      document.removeEventListener("visibilitychange",firstVisit);
       autoStart();
     };
-    document.addEventListener("visibilitychange", firstVisit);
+    document.addEventListener("visibilitychange",firstVisit);
   } else queueMicrotask(autoStart);
 
   function choose(index, manual = true) {

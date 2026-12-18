@@ -277,3 +277,12 @@
   #music .nw-ost-track {min-height:57px}
   #music .nw-ost-status {font-size:13px}
 }
+#music .nw-ost-volume-row{display:grid;grid-template-columns:5em auto minmax(55px,1fr) 3.2em;align-items:center;gap:12px;margin-top:14px;color:var(--ost-gold);font:15px var(--serif)}
+#music .nw-ost-mute{height:36px;border:1px solid #efcf9370;border-radius:5px}
+#music .nw-ost-mute:hover,#music .nw-ost-mute[aria-pressed=true]{background:#efcf9326}
+#music .nw-ost-volume{height:38px;touch-action:pan-y}
+#music .nw-ost-volume::-webkit-slider-thumb{width:15px;height:15px}
+#music .nw-ost-percent{text-align:right;font:16px Georgia}
+#sound-start{position:absolute;right:4%;top:calc(100% + 10px);border:1px solid #edce94aa;border-radius:22px;padding:9px 16px;background:#07182bef;color:#ffe3a8;font:15px var(--serif);box-shadow:0 4px 20px #00112766}
+#sound-start[hidden],#mast.expanded #sound-start,#mast.solid #sound-start{display:none}
+@media(max-width:600px){#music .nw-ost-volume-row{gap:8px;font-size:14px}#sound-start{font-size:13px;padding:7px 12px}}
