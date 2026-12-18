@@ -147,7 +147,7 @@
   const slider = find("volume"), percent = find("percent"), mute = find("mute");
   const prompt = document.getElementById("sound-start");
   let wanted = true, film = false, restore = false, generation = 0;
-  let level = 12, rampTimer, pending = false, blocked = false;
+  let level = 12, pending = false, blocked = false;
   try {
     wanted = localStorage.getItem(preference) !== "off";
     const saved = Number(localStorage.getItem("nw1225.level"));
@@ -186,33 +186,23 @@
     slider.style.setProperty("--ost-progress", v+"%");
     slider.setAttribute("aria-valuetext",v+"%");
     percent.textContent = v+"%";
-    mute.textContent = wanted ? "静音" : "取消静音";
+    mute.title = wanted ? "静音" : "取消静音";
+    mute.setAttribute("aria-label",mute.title);
     mute.setAttribute("aria-pressed", String(!wanted));
     prompt.hidden = !blocked || !wanted || film;
   }
   function halt() {
     generation++;
-    clearInterval(rampTimer);
     pending = false;
     audio.pause();
     if (!wanted) output(0);
     renderVolume();
-  }
-  function fadeIn() {
-    clearInterval(rampTimer);
-    const start = performance.now();
-    rampTimer = setInterval(()=>{
-      const t = Math.min(1,(performance.now()-start)/2400);
-      output(level/100 * (.08+.92*t*t*(3-2*t)));
-      if (t >= 1) clearInterval(rampTimer);
-    },40);
   }
   async function play(auto=false) {
     if (film || !wanted) return;
     const id = ++generation;
     pending = true;
     blocked = false;
-    clearInterval(rampTimer);
     renderVolume();
     try {
       if (audio.error) audio.load();
@@ -221,12 +211,10 @@
         if (auto) throw new Error("Manual playback required");
         status.textContent = "请使用设备音量键调节";
       }
-      if (auto) output(level/100*.08);
       audio.muted = false;
       await audio.play();
       if (id !== generation) return;
       pending = false;
-      if (auto && !audio.paused) fadeIn();
     } catch (err) {
       if (id !== generation) return;
       pending = false;
@@ -249,7 +237,6 @@
   }
   function changeVolume(value) {
     if (film) return;
-    clearInterval(rampTimer);
     if (!value) {
       blocked = false;
       remember(false);
