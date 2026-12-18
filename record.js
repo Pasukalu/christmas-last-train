@@ -142,23 +142,100 @@
     label.src = track.cover;
     setTime(requestedTime ?? audio.currentTime);
   }
-  async function play() {
-    const selection = current;
+  // Keep user intent separate from temporary pauses for full-length films.
+  const preference = "nw1225.music";
+  let wanted = true, film = false, restore = false, frame = 0, generation = 0;
+  let blocked = false;
+  try { wanted = localStorage.getItem(preference) !== "off"; } catch {}
+  const target = 0.12;
+  function remember(value) {
+    wanted = value;
+    try { localStorage.setItem(preference, value ? "on" : "off"); } catch {}
+  }
+  function halt() {
+    generation++;
+    cancelAnimationFrame(frame);
+    audio.pause();
+  }
+  function enter() {
+    cancelAnimationFrame(frame);
+    const id = generation;
+    const start = performance.now();
+    function ramp(now) {
+      if (id !== generation || audio.paused || film || !wanted) return;
+      const t = Math.min(1, Math.max(0, (now - start) / 2400));
+      audio.volume = target * t * t * (3 - 2 * t);
+      if (t < 1) frame = requestAnimationFrame(ramp);
+    }
+    frame = requestAnimationFrame(ramp);
+  }
+  async function play(auto = false) {
+    if (film || !wanted) return;
+    const id = ++generation;
+    cancelAnimationFrame(frame);
+    blocked = false;
     try {
       if (audio.error) audio.load();
       displayTrack();
+      // Start almost silent, without relying on muted-autoplay exceptions.
+      audio.volume = 0.0001;
+      if (auto && audio.volume > target) {
+        blocked = true;
+        return;
+      }
       await audio.play();
+      if (id === generation && !audio.paused) enter();
     } catch (err) {
-      if (current !== selection || err.name === "AbortError") return;
-      status.textContent = "暂时无法播放，请重试";
+      if (id !== generation || err.name === "AbortError") return;
+      blocked = auto && err.name === "NotAllowedError";
+      if (!blocked && !auto) status.textContent = "暂时无法播放，请重试";
       setPlaying();
     }
   }
   function togglePlayback() {
-    if (audio.paused) return play();
-    audio.pause();
+    if (film) return;
+    blocked = false;
+    remember(audio.paused);
+    if (wanted) return play();
+    halt();
   }
-  function choose(index) {
+  window.ostFilm = open => {
+    if (film === open) return;
+    film = open;
+    if (open) {
+      restore = wanted && !audio.paused && !audio.ended;
+      halt();
+    } else {
+      const resume = restore;
+      restore = false;
+      if (resume && wanted) play(true);
+    }
+  };
+  audio.addEventListener("play", () => {
+    if (film || !wanted) halt();
+  });
+  function autoStart() {
+    if (!wanted || document.hidden || film || !audio.paused) return;
+    play(true);
+  }
+  // A blocked start is retried once on an intentional page interaction.
+  document.addEventListener("click", event => {
+    if (!blocked || !wanted || film || !audio.paused ||
+        event.target.closest("#sound,#music,dialog,[data-film],#puzzle")) return;
+    play(true);
+  }, true);
+  if (document.hidden) {
+    const firstVisit = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", firstVisit);
+      autoStart();
+    };
+    document.addEventListener("visibilitychange", firstVisit);
+  } else queueMicrotask(autoStart);
+
+  function choose(index, manual = true) {
+    if (film || (!manual && !wanted)) return;
+    if (manual) remember(true);
     current = (index + tracks.length) % tracks.length;
     requestedTime = null;
     loading = true;
@@ -204,7 +281,7 @@
   audio.addEventListener("timeupdate", () => {
     if (!loading && requestedTime === null) setTime();
   });
-  audio.addEventListener("ended", () => choose(current + 1));
+  audio.addEventListener("ended", () => choose(current + 1, false));
   audio.addEventListener("play", setPlaying);
   audio.addEventListener("pause", setPlaying);
   audio.addEventListener("error", () => {

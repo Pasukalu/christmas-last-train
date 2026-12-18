@@ -41,7 +41,7 @@ addEventListener('scroll',scrollState,{passive:true});addEventListener('resize',
 toggle.onclick=()=>window.toggleOST();
 function playback(){
   toggle.classList.toggle('on',!music.paused);
-  toggle.title=music.paused?'播放原声':'暂停原声';
+  toggle.title=music.paused?'开启原声':'暂停原声';
   toggle.setAttribute('aria-label',toggle.title);
 }
 music.addEventListener('play',playback);music.addEventListener('pause',playback);
@@ -213,7 +213,7 @@ music.addEventListener('play',playback);music.addEventListener('pause',playback)
 })();
 
 const pop=$('#popup'),inside=$('#inside');
-let resume=false,cleanup=()=>{},slide=null;
+let cleanup=()=>{},slide=null;
 function modal(html,type=''){
   cleanup();cleanup=()=>{};slide=null;
   inside.className=type;inside.innerHTML=html;
@@ -224,14 +224,14 @@ function modal(html,type=''){
   inside.scrollTop=0;
 }
 function suspend(){
-  if(!music.paused){resume=true;music.pause()}
+  window.ostFilm(true);
 }
 pop.addEventListener('close',()=>{
   cleanup();cleanup=()=>{};slide=null;
   const player=inside.querySelector('video');
   if(player){player.pause();player.removeAttribute('src');player.load()}
   inside.replaceChildren();
-  if(resume){music.play().catch(()=>{});resume=false}
+  if(player)window.ostFilm(false);
 });
 $('.dismiss').onclick=()=>pop.close();
 pop.onclick=e=>{if(e.target===pop||e.target.closest('[data-dismiss]'))pop.close()};
@@ -257,7 +257,11 @@ for(const btn of all('[data-film]'))btn.onclick=()=>{
   const key=btn.dataset.film,[name,type,length]=films[key],src='assets/films/'+key;
   suspend();
   modal('<h2 id="modalTitle">《'+name+'》</h2><video controls playsinline autoplay poster="'+src+'.webp" src="'+src+'.mp4" aria-label="'+name+'"></video><div class="filmLabel">圣诞末班车　·　'+type+'　 /　'+length+'</div>');
-  inside.querySelector('video').play().catch(()=>{});
+  const movie=inside.querySelector('video');
+  movie.addEventListener('play',()=>window.ostFilm(true));
+  movie.addEventListener('ended',()=>window.ostFilm(false));
+  movie.addEventListener('error',()=>window.ostFilm(false),{once:true});
+  movie.play().catch(()=>window.ostFilm(false));
 };
 
 // The four short web interactions mirror objects in the game.
