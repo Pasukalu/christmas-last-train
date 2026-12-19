@@ -247,8 +247,8 @@ function letter(){
   '<p>见信好，我是今晚的列车长杜松。</p><p>小满七岁那年，在窗上画了一颗星星。她说，雪下得再大，爸爸也认得回家的路。</p><p>我有几封迟到的信，想请你陪我送一趟。别担心，靠窗的座位一直给你留着。</p><p style="text-align:right">平安夜，23:45　 ·　 杜松</p><a class="foil" data-dismiss href="#route">跟杜松上车 '+icon('arr')+'</a>');
 }
 $('.lamplight').onclick=$('#mailOpen').onclick=letter;
-$('#guide').onclick=()=>note('PICO　 /　 SPATIAL XR','在你的房间里启程',
- '<p><strong>01　坐下来，戴上 PICO 头显</strong><br>支持坐姿和舒适模式。无需扫描房间，找到左侧的雪景窗，看看窗外的星桥。</p><p><strong>02　选一张车票</strong><br>想先试一试，可以选 3 分钟快速体验或三站速览。完整旅程共有三章 24 关。</p><p><strong>03　留在车上看雪</strong><br>通关后，在「晚安，旅人」里选择 10 分钟、20 分钟或不限时的陪伴旅程。</p><button data-dismiss class="outlineLink">知道了</button>');
+$('#guide').onclick=()=>note('VIBE LAB　 /　 PICO SPACE PRO','在你的房间里启程',
+ '<p><strong>01　在 Vibe Lab 搜索《圣诞末班车》</strong><br>游戏仅支持 PICO Space Pro。请在头显中打开 Vibe Lab，搜索并安装游戏。</p><p>游戏支持坐姿和舒适模式。无需扫描房间，找到左侧的雪景窗，看看窗外的星桥。</p><p><strong>02　选一张车票</strong><br>想先试一试，可以选 3 分钟快速体验或三站速览。完整旅程共有三章 24 关。</p><p><strong>03　留在车上看雪</strong><br>通关后，在「晚安，旅人」里选择 10 分钟、20 分钟或不限时的陪伴旅程。</p><button data-dismiss class="outlineLink">知道了</button>');
 const films={
   concept:['留一盏灯','概念 PV','00:27'],
   mr:['开进房间的音乐盒','MR 实机演示','01:30']

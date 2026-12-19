@@ -4,7 +4,7 @@
 
 [访问官网](https://pasukalu.github.io/christmas-last-train/) · North Window Studio · 4.2.0
 
-解压后从 index.html 进入。发布时把本目录中的 index.html、CSS、JS 与 assets 同层放在静态网站根目录。所有资源均在本地，托管服务需支持约 57.4 MB 的单个视频文件，建议启用 MP4 字节范围请求。尚未配置商店页面。
+解压后从 index.html 进入。发布时把本目录中的 index.html、CSS、JS 与 assets 同层放在静态网站根目录。所有资源均在本地，托管服务需支持约 57.4 MB 的单个视频文件，建议启用 MP4 字节范围请求。游戏已上架 Vibe Lab，仅支持 PICO Space Pro。
 
 ## 放映厅
 

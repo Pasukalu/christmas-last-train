@@ -437,3 +437,13 @@ footer strong{font:16px var(--serif);color:#ffe0ad;display:block;letter-spacing:
 
 }
 
+
+.platform .availability{font:500 14px/1.5 Arial,sans-serif;letter-spacing:.035em;white-space:nowrap}
+.availability strong{color:var(--gold)}
+@media(max-width:600px){
+ .platform>svg{display:none}
+ .platform .availability{font-size:clamp(11px,3vw,13px);letter-spacing:0}
+ .platform #atmosphere{position:absolute;right:52px}
+ .hud .clock span{display:none}
+}
+@media(max-width:355px){.hud .explore span{display:none}}
